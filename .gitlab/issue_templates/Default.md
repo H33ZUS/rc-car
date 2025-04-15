@@ -1,13 +1,10 @@
-### Description
----
-
-
 ### User Story
 ---
 
 
 ### Acceptance Criteria
 ---
+- [] add acceptance criteria
 
 
 ### Notes
