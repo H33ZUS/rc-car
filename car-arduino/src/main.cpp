@@ -56,6 +56,12 @@ void loop() {
     case 'B': // backwards
       motorRun(-130,-100); // 30 higher on the left motors so it doesn't drift left
       break;
+    case 'R': // right
+      motorRun(200,-100);
+      break;
+    case 'L': // left
+       motorRun(-100,200);
+      break;
     case 'S': // stop
       digitalWrite(PIN_MOTOR_PWM_LEFT, LOW);
       digitalWrite(PIN_MOTOR_PWM_RIGHT, LOW);
