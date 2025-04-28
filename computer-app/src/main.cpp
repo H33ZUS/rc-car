@@ -1,5 +1,134 @@
-#include <iostream>
+#include "window.h"
+#include "networking.h"
+#include "input-handler.h"
+#include "timer.h"
 
-int main() {
-  std::cout << "Hello word\n";
+#include "color.h"
+#include "imgui.h"
+#include <cstdlib>
+#include <print>
+
+
+// Main code
+int main(int argc, char** argv) {
+
+    if (argc != 3) {
+        std::println("usage: carui [ip] [port]");
+        return 1;
+    }
+
+    std::string ip = argv[1];
+    uint32_t port = atoi(argv[2]);
+
+    // Initialize SDL and Imgui
+    window::init();
+
+    // Retrieve the io for use in the main loop
+    ImGuiIO& io = ImGui::GetIO();
+
+    // Our state
+    int counter = 0;
+
+    // init network
+    auto ret = net::initialize_winsock();
+    if (!ret) {
+        std::println("Failed to setup winsock. Err: {}", net::error::to_string(ret.error()));
+        return 1;
+    }
+
+    auto socket = net::connect(ip.c_str(), port);
+    if (!socket) {
+        net::cleanup();
+        std::println("Failed to connect to the Wio Terminal. Err: {}", net::error::to_string(socket.error()));
+        return 1;
+    }
+
+    auto auth_result = net::auth::send_auth();
+    if (!auth_result) {
+        net::cleanup();
+        std::println("Failed to send auth request. Err: {}", net::error::to_string(auth_result.error()));
+        return 1;
+    }
+
+    auto callback_ret = net::user_input::register_key_event_callback();
+    if (!callback_ret) {
+        net::cleanup();
+        std::println("Failed to register event callback");
+        return 1;
+    }
+
+    // Main loop
+    while (!window::is_done()) {
+        // Handle all window events
+        window::handle_events();
+
+        if(net::user_input::should_retransmit_input()) {
+            net::user_input::send_input_state(input_handler::get_input_state());
+        }
+
+        // If we aren't authenticated, try re-sending the auth request
+        if (!net::auth::is_authenticated()) {
+            static auto last_send = timer::now();
+
+            // If the last auth send was longer than 1s ago, resend
+            if (timer::duration_millis(last_send, timer::now()) > 1000) {
+                auto auth_ret = net::auth::send_auth();
+                if (!auth_ret)
+                    std::println("Failed to send re-send auth request. Err {}", net::error::to_string(auth_ret.error()));
+
+                last_send = timer::now();
+            }
+        }
+
+        auto processing_result = net::packet_handling::process_packets(socket.value());
+        if (!processing_result) {
+            std::println("Failed to process packet. Err: {}", net::error::to_string(ret.error()));
+        }
+
+        // If the window is minimized we don't want to render at the normal framerate
+        if (SDL_GetWindowFlags(window::SDL::get_window()) & SDL_WINDOW_MINIMIZED) {
+            SDL_Delay(10);
+            continue;
+        }
+
+        // Here the actual frame starts
+        window::rendering::begin_frame();
+
+        {
+            ImGui::Begin("Hello, world!", NULL, ImGuiWindowFlags_NoCollapse);
+            if (ImGui::Button("Button"))
+                counter++;
+
+            ImGui::SameLine();
+            ImGui::Text("counter = %d", counter);
+
+            ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
+
+            ImGui::Text("Network status: ");
+
+            ImGui::SameLine();
+            if (net::auth::is_authenticated()) {
+                ImGui::PushStyleColor(ImGuiCol_Text, color::green);
+                ImGui::Text("Connected");
+                ImGui::PopStyleColor();
+            }
+            else {
+                ImGui::PushStyleColor(ImGuiCol_Text, color::red);
+                ImGui::Text("Unconnected");
+                ImGui::PopStyleColor();
+            }
+            ImGui::End();
+        }
+
+        // Renders the frame
+        window::rendering::end_frame();
+    }
+
+    // Cleanup all the graphical resources before exit
+    window::cleanup();
+
+    // Cleanup all the network resources before exit
+    net::cleanup();
+
+    return 0;
 }

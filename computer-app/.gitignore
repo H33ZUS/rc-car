@@ -1,1 +1,8 @@
+# Clangd languge-server cache
 .cache/
+
+# Cmake build dir
+build/
+
+# Automatically created by imgui when exe is ran
+imgui.ini

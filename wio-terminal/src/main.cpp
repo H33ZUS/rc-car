@@ -1,0 +1,59 @@
+#include "Arduino.h"
+#include "rpcWiFi.h"
+
+#include "networking.h"
+#include "input-handler.h"
+#include "ir-emitter.h"
+#include "lcd-screen.h"
+
+#define WIFI_SSID ""
+#define WIFI_PASSWORD ""
+
+#define UDP_PORT 11000
+
+#define BOOL_TO_STR(x) x ? F("1") : F("0")
+// #define DEBUG
+
+void setup() {
+    const int serial_baud = 115200;
+    Serial.begin(serial_baud);
+
+    // Initialize wifi and set up udp socket
+    net::init(WIFI_SSID, WIFI_PASSWORD, UDP_PORT);
+
+    lcd::init_display();
+}
+
+void loop() {
+    net::process_incoming_packets();
+
+    #ifdef DEBUG
+    lcd::write_label_screen(F("IP Address:"), net::wifi::get_local_ipv4().toString().c_str());
+    #endif // DEBUG
+    
+    input_handler::InputState input_state = input_handler::get_state();
+
+    #ifdef DEBUG
+    lcd::write_label_screen(F("Forward:"), BOOL_TO_STR(input_state.forward));
+    lcd::write_label_screen(F("Backward:"), BOOL_TO_STR(input_state.backward));
+    lcd::write_label_screen(F("Left:"), BOOL_TO_STR(input_state.left));
+    lcd::write_label_screen(F("Right:"), BOOL_TO_STR(input_state.right));
+    #endif // DEBUG    
+
+    if (input_state.forward) {
+        ir_emitter::emit_forward();
+    }
+    if (input_state.backward) {
+        ir_emitter::emit_backward();
+    }
+    if (input_state.left) {
+        ir_emitter::emit_left();
+    }
+    if (input_state.right) {
+        ir_emitter::emit_right();
+    }
+   
+
+    lcd::reset_drawing_offsets();
+    yield();
+}

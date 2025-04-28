@@ -1,0 +1,156 @@
+#include "window.h"
+#include "input-handler.h"
+#include "color.h"
+
+#include "SDL3/SDL_events.h"
+#include "SDL3/SDL_video.h"
+#include "imgui.h"
+#include "imgui_impl_sdl3.h"
+#include "imgui_impl_sdlrenderer3.h"
+
+#include <print>
+
+namespace window {
+    namespace internal {
+        bool done = false;
+        SDL_Window* window = nullptr;
+        SDL_Renderer* renderer = nullptr;
+    }
+
+    namespace SDL {
+        SDL_Window* create_window(const char* title, Uint32 window_flags, int width, int height) {
+            // Create window with SDL_Renderer graphics context
+            SDL_Window* window = SDL_CreateWindow(title, width, height, window_flags);
+            if (window == nullptr) {
+                std::println("Error: SDL_CreateWindow(): {}", SDL_GetError());
+                return nullptr;
+            }
+
+            return window;
+        }
+
+        SDL_Renderer* create_renderer(SDL_Window* window) {
+            SDL_Renderer* renderer = SDL_CreateRenderer(window, nullptr);
+            SDL_SetRenderVSync(renderer, 1);
+            if (renderer == nullptr) {
+                SDL_Log("Error: SDL_CreateRenderer(): %s\n", SDL_GetError());
+                return nullptr;
+            }
+
+            return renderer;
+        }
+
+        // Initializes SDL must be called before any other SDL calls
+        bool init() {
+            if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {
+                std::println("Error: SDL_Init(): {}", SDL_GetError());
+                return false;
+            }
+            return true;
+        }
+
+        SDL_Window* get_window() {
+            return internal::window;
+        } 
+    }
+
+    namespace rendering {
+        void begin_frame() {
+            // Start the Dear ImGui frame
+            ImGui_ImplSDLRenderer3_NewFrame();
+            ImGui_ImplSDL3_NewFrame();
+            ImGui::NewFrame();
+        }
+
+        void end_frame() {
+            ImGui::Render();
+            SDL_SetRenderDrawColorFloat(internal::renderer, color::grey.x, color::grey.y, color::grey.z, color::grey.w);
+            SDL_RenderClear(internal::renderer);
+            ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), internal::renderer);
+            SDL_RenderPresent(internal::renderer);
+        }
+    }
+
+    namespace imgui {
+        // Sets up the imgui context and io configflags
+        void setup_context() {
+            IMGUI_CHECKVERSION();
+            ImGui::CreateContext();
+            ImGuiIO& io = ImGui::GetIO();
+            io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable Keyboard Controls
+            // io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable Gamepad Controls
+        }
+
+        // Initalizes the rendering backend for imgui in our case SDL3
+        void init_renderer() {
+            ImGui_ImplSDL3_InitForSDLRenderer(window::internal::window, window::internal::renderer);
+            ImGui_ImplSDLRenderer3_Init(window::internal::renderer);
+        }
+
+        // Applies colorscheme to imgui
+        void set_style() {
+            ImGui::StyleColorsDark();
+        }
+    }
+
+    bool init() {
+        const int window_width = 1280;
+        const int window_height = 720;
+        const Uint32 window_flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN | SDL_WINDOW_BORDERLESS;
+
+        SDL::init();
+
+        internal::window = window::SDL::create_window("A-Car controller", window_flags, window_width, window_height);
+        if (!internal::window) {
+            return false;
+        }
+
+        internal::renderer = window::SDL::create_renderer(internal::window);
+        if (!internal::renderer) {
+            return false;
+        }
+
+        SDL_SetWindowPosition(internal::window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+        SDL_ShowWindow(internal::window);
+
+        window::imgui::setup_context();
+        window::imgui::set_style();
+        window::imgui::init_renderer();
+
+        return true;
+    }
+
+    void handle_events() {
+        SDL_Event event;
+        static int counter = 0;
+        while (SDL_PollEvent(&event))
+        {
+          static int last_send = 0;
+            ImGui_ImplSDL3_ProcessEvent(&event);
+            if (event.type == SDL_EVENT_QUIT)
+                internal::done = true;
+            if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED && event.window.windowID == SDL_GetWindowID(internal::window))
+                internal::done = true;
+            if (event.type == SDL_EVENT_KEY_DOWN || SDL_EVENT_KEY_UP)
+                input_handler::process_keypress(event);
+        }
+    }
+
+    void cleanup() {
+        ImGui_ImplSDLRenderer3_Shutdown();
+        ImGui_ImplSDL3_Shutdown();
+        ImGui::DestroyContext();
+
+        SDL_DestroyRenderer(internal::renderer);
+        SDL_DestroyWindow(internal::window);
+        SDL_Quit();
+
+        // Finally, clear these just to be extra careful
+        internal::renderer = nullptr;
+        internal::window = nullptr;
+    }
+
+    const bool& is_done() {
+      return internal::done;
+    }
+}

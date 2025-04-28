@@ -1,1 +1,4 @@
 .pio
+
+# Compilation db
+compile_commands.json

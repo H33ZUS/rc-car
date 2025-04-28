@@ -1,0 +1,32 @@
+#ifndef INPUT_HANDLER_H
+#define INPUT_HANDLER_H
+
+#include "SDL3/SDL_events.h"
+#include <stdint.h>
+
+#include <expected>
+
+namespace input_handler {
+    enum class Error {
+        CallbackAlreadyRegistered,
+    };
+
+    struct InputState {
+        uint8_t forward;
+        uint8_t backward;
+        uint8_t left;
+        uint8_t right;
+    };
+
+    typedef void input_callback_t(const InputState&);
+
+    // Intercepts keypresses in the SDL event handler
+    void process_keypress(const SDL_Event& event);
+
+    // Retrieves a read-only view of the current input state
+    const InputState& get_input_state();
+
+    std::expected<void, Error> register_key_event_callback(input_callback_t* callback_fn);
+}
+
+#endif // INPUT_HANDLER_H
