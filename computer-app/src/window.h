@@ -24,6 +24,8 @@ namespace window {
     // Returns a bool that indicates if the main loop should continue or not
     const bool& is_done();
 
+    void set_done(bool state);
+
     // Called right before the program exits to cleanup all the resources
     void cleanup();
 

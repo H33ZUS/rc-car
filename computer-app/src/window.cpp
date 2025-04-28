@@ -150,6 +150,10 @@ namespace window {
         internal::window = nullptr;
     }
 
+    void set_done(bool state) {
+        internal::done = state;
+    }
+
     const bool& is_done() {
       return internal::done;
     }

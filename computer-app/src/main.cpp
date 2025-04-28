@@ -28,6 +28,7 @@ int main(int argc, char** argv) {
 
     // Our state
     int counter = 0;
+    bool p_open = true;
 
     // init network
     auto ret = net::initialize_winsock();
@@ -94,8 +95,9 @@ int main(int argc, char** argv) {
         // Here the actual frame starts
         window::rendering::begin_frame();
 
+        if (p_open) 
         {
-            ImGui::Begin("Hello, world!", NULL, ImGuiWindowFlags_NoCollapse);
+            ImGui::Begin("CAR-E PC", &p_open, ImGuiWindowFlags_NoCollapse);
             if (ImGui::Button("Button"))
                 counter++;
 
@@ -118,6 +120,11 @@ int main(int argc, char** argv) {
                 ImGui::PopStyleColor();
             }
             ImGui::End();
+        }
+
+        if (!p_open) 
+        {
+            window::set_done(true);
         }
 
         // Renders the frame
