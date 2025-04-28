@@ -1,0 +1,6 @@
+[submodule "computer-app/dependencies/imgui"]
+	path = computer-app/dependencies/imgui
+	url = https://github.com/ocornut/imgui
+[submodule "computer-app/dependencies/SDL"]
+	path = computer-app/dependencies/SDL
+	url = https://github.com/libsdl-org/SDL
