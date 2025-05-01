@@ -2,14 +2,15 @@
 #include "IRLibProtocols.h"
 
 #include <IRLibSendBase.h>
-#include <IRLib_P01_NEC.h>
+//#include <IRLib_P01_NEC.h>
+#include <IRLib_P03_RC5.h>
 #include <IRLibCombo.h>
 
-#define IR_PROTOCOL (uint8_t)(NEC)
-#define IR_FORWARD  (uint32_t)(0xFF02FD)
-#define IR_BACKWARD (uint32_t)(0xFF9867)
-#define IR_LEFT     (uint32_t)(0xFFE01F)
-#define IR_RIGHT    (uint32_t)(0xFF906F)
+#define IR_PROTOCOL (uint8_t)(RC5)
+#define IR_FORWARD  (uint32_t)(1 /*0xFF02FD*/)
+#define IR_BACKWARD (uint32_t)(2 /*0xFF9867*/)
+#define IR_LEFT     (uint32_t)(3 /*0xFFE01F*/)
+#define IR_RIGHT    (uint32_t)(4 /*0xFF906F*/)
 
 namespace ir_emitter {
     namespace internal {

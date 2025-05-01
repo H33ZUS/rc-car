@@ -42,10 +42,10 @@ void resetCarAction();
 
 
 //define key, the code can not be changed.
-#define IR_REMOTE_KEYCODE_UP      0xFF02FD
-#define IR_REMOTE_KEYCODE_DOWN    0xFF9867
-#define IR_REMOTE_KEYCODE_LEFT    0xFFE01F
-#define IR_REMOTE_KEYCODE_RIGHT   0xFF906F
+#define IR_REMOTE_KEYCODE_UP      1506136744 //0xFF02FD
+#define IR_REMOTE_KEYCODE_DOWN    1413645173 //0xFF9867
+#define IR_REMOTE_KEYCODE_LEFT    3436848999 //0xFFE01F
+#define IR_REMOTE_KEYCODE_RIGHT   955849447 //0xFF906F
 #define IR_REMOTE_KEYCODE_MODE    0xFFA857
 
 #define IR_UPDATE_TIMEOUT     120
@@ -58,15 +58,18 @@ bool isStopFromIR = false;
 u32 lastIRUpdateTime = 0;
 
 void setup() {
+  Serial.begin(9600);
   irrecv.enableIRIn(); // Start the receiver
   pinsSetup(); // Initialize pins
 }
 
 void loop() {
   if (irrecv.decode(&results)) {
+    Serial.print("RECIEVE DECODE DATA ");
+    Serial.println(results.value);
     isStopFromIR = false;
     currentKeyCode = results.value;
-    if (currentKeyCode != 0xFFFFFFFF) {
+    if (currentKeyCode != 4294967295 /*0x9AC5D9D 0xFFFFFFFF*/) {
       lastKeyCode = currentKeyCode;
     }
     switch (lastKeyCode) {

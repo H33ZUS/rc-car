@@ -22,13 +22,15 @@ void setup() {
     net::init(WIFI_SSID, WIFI_PASSWORD, UDP_PORT);
 
     lcd::init_display();
+    lcd::write_label_screen(F("IP Address:"), net::wifi::get_local_ipv4().toString().c_str());
+
 }
 
 void loop() {
     net::process_incoming_packets();
 
     #ifdef DEBUG
-    lcd::write_label_screen(F("IP Address:"), net::wifi::get_local_ipv4().toString().c_str());
+
     #endif // DEBUG
     
     input_handler::InputState input_state = input_handler::get_state();
