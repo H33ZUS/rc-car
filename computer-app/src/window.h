@@ -1,4 +1,5 @@
 #include <SDL3/SDL.h>
+#include "input-handler.h"
 
 namespace window {
     namespace SDL {
@@ -19,7 +20,7 @@ namespace window {
 
     // Handles all events tied to the window, keypresses, resizing etc. and passes it to imgui
     // MUST be called in the main loop, otherwise no input will be passed to imgui
-    void handle_events();
+    void handle_events(input_handler::log_key_event_t log_callback);
 
     // Returns a bool that indicates if the main loop should continue or not
     const bool& is_done();

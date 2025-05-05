@@ -29,6 +29,7 @@ int main(int argc, char** argv) {
     // Our state
     int counter = 0;
     bool p_open = true;
+    int speed_mode = 1;
 
     // init network
     auto ret = net::initialize_winsock();
@@ -61,7 +62,7 @@ int main(int argc, char** argv) {
     // Main loop
     while (!window::is_done()) {
         // Handle all window events
-        window::handle_events();
+        window::handle_events(&input_handler::add_entry);
 
         if(net::user_input::should_retransmit_input()) {
             net::user_input::send_input_state(input_handler::get_input_state());
@@ -97,6 +98,8 @@ int main(int argc, char** argv) {
 
         if (p_open) 
         {
+            ImGui::SetNextWindowSize(ImVec2(1920, 1080), ImGuiCond_FirstUseEver);
+
             ImGui::Begin("CAR-E PC", &p_open, ImGuiWindowFlags_NoCollapse);
             if (ImGui::Button("Button"))
                 counter++;
@@ -119,6 +122,14 @@ int main(int argc, char** argv) {
                 ImGui::Text("Unconnected");
                 ImGui::PopStyleColor();
             }
+
+            ImGui::Separator();
+            ImGui::Text("Last Key Presses:");
+
+            for (auto it = input_handler::log_entries.rbegin(); it != input_handler::log_entries.rend(); ++it) { // Use input_handler::log_entries
+                ImGui::Text("%s", it->c_str()); // ImGui::Text adds a newline by default
+            }
+
             ImGui::End();
         }
 

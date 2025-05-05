@@ -129,19 +129,23 @@ namespace window {
         return true;
     }
 
-    void handle_events() {
+    void handle_events(input_handler::log_key_event_t log_callback) {
         SDL_Event event;
         static int counter = 0;
         while (SDL_PollEvent(&event))
         {
           static int last_send = 0;
             ImGui_ImplSDL3_ProcessEvent(&event);
+
+            if (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) {
+                // Call input_handler::process_keypress with the event AND the log callback
+                input_handler::process_keypress(event, log_callback);
+            }
+
             if (event.type == SDL_EVENT_QUIT)
                 internal::done = true;
             if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED && event.window.windowID == SDL_GetWindowID(internal::window))
                 internal::done = true;
-            if (event.type == SDL_EVENT_KEY_DOWN || SDL_EVENT_KEY_UP)
-                input_handler::process_keypress(event);
         }
     }
 
