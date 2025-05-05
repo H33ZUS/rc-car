@@ -124,6 +124,15 @@ int main(int argc, char** argv) {
             }
 
             ImGui::Separator();
+            ImGui::Text("Speed Mode:");
+            ImGui::RadioButton("Slow", &speed_mode, 0);
+            ImGui::SameLine();
+            ImGui::RadioButton("Medium", &speed_mode, 1);
+            ImGui::SameLine();
+            ImGui::RadioButton("Fast", &speed_mode, 2);
+            ImGui::Text(std::format("Current Speed Mode Value: {}", speed_mode).c_str());
+
+            ImGui::Separator();
             ImGui::Text("Last Key Presses:");
 
             for (auto it = input_handler::log_entries.rbegin(); it != input_handler::log_entries.rend(); ++it) { // Use input_handler::log_entries
