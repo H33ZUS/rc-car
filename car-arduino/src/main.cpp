@@ -92,7 +92,7 @@ void loop() {
         motorRun(-1,-1); //move back
         break;
       case IR_REMOTE_KEYCODE_LEFT:
-        motorRun(-1, 1);
+        motorRun(-1, 1); //move left
         break;
       case IR_REMOTE_KEYCODE_RIGHT:
         motorRun(1, -1);  //turn right
@@ -146,57 +146,24 @@ void pinsSetup() {
 
 void motorRun(int directionl, int directionr) {
   int dirL = 0, dirR = 0;
-  //kan tas bort om dom funkar som global variabel, tvivlar dock
-  //int speedl = 0, speedr = 0;
 
   switch (currentMode){
       case SLOW_MODE:
-        speedl = (directionl * 90) * 1.3;
+        speedl = (directionl * 90);
         speedr = directionr * 90;
         break;
 
       case MEDIUM_MODE:
 
-        speedl = (directionl * 90) * 1.3;
-        speedr = directionr * 90;
-
-        //Compares current time to the time of a given input, accelerates after a certain time
-        //of the key being held in.
-        if (millis() >= pressTime + 500){
-          speedl = (directionl * 120) * 1.3; speedr = directionr * 120;
-          //break;
-        }
-        if (millis() >= pressTime + 1000){
-          speedl = (directionl * 150) * 1.3; speedr = directionr * 150;
-          break;
-        }
-
-        //Serial.println(speedr);
+        speedl = (directionl * 150);
+        speedr = directionr * 150;
         break;
 
       case FAST_MODE:
-      
-        speedl = directionl * 90;
-        speedr = directionr * 90;
 
-          if (millis() >= pressTime + 500 && millis() < pressTime + 1000){
-            speedl = directionl * 120;
-            speedr = directionr * 120;
-          }
-          else if (millis() >= pressTime + 1000 && millis() < pressTime + 1500){
-            speedl = directionl * 170;
-            speedr = directionr * 170;
-          }
+        speedl = directionl * 255;
+        speedr = directionr * 255;
 
-          else if (millis() >= pressTime + 1500 && millis() < pressTime + 2000){
-            speedl = directionl * 220;
-            speedr = directionr * 220;
-          }
-
-          else if (millis() >= pressTime + 2000){
-            speedl = directionl * 255;
-            speedr = directionr * 255;
-          }  
       Serial.print(speedr);
       break;
     }
@@ -212,8 +179,50 @@ void motorRun(int directionl, int directionr) {
       dirR = 1 ^ MOTOR_DIRECTION;
   } else {
       dirR = 0 ^ MOTOR_DIRECTION;
-      speedr = -speedr * 0.95;
+      speedr = -speedr; //* 0.95;
   }
+
+  Serial.print(speedl);
+  Serial.print(" : ");
+  Serial.print(speedr);
+  Serial.print(" : ");
+  Serial.print(directionl);
+  Serial.print(" : ");
+  Serial.println(directionr);
+
+  unsigned long max_time = 1000;
+  unsigned long delta = millis() - pressTime;
+  float coef = (float)delta / (float)max_time;
+
+  if (delta < max_time){
+    speedl *= coef;
+    speedr *= coef;
+
+  }
+  if (speedl < 0 && speedl > -90){
+    speedl = 90 * directionl;
+  }
+  else if (speedl > 0 && speedl < 90){
+    speedl = 90 * directionl;
+  }
+
+  if (speedr < 0 && speedr > -90){
+    speedr = 90 * directionr;
+  }
+
+  else if (speedr > 0 && speedr < 90){
+    speedr = 90 * directionr;
+  }
+
+  /*Serial.print(speedl);
+  Serial.print(" : ");
+  Serial.print(speedr);
+  Serial.print(" : ");
+  Serial.print(delta);
+  Serial.print(" : ");
+  Serial.println(coef);*/
+
+
   speedl = constrain(speedl, -255, 255);
   speedr = constrain(speedr, -255, 255);
   
