@@ -33,6 +33,9 @@
 #define FAST_MODE 3
 
 int currentMode = MEDIUM_MODE;
+unsigned long pressTime;
+
+int speedl; int speedr;
 
 
 void pinsSetup();
@@ -58,17 +61,29 @@ bool isStopFromIR = false;
 u32 lastIRUpdateTime = 0;
 
 void setup() {
+  Serial.begin(9600);
   irrecv.enableIRIn(); // Start the receiver
   pinsSetup(); // Initialize pins
 }
 
 void loop() {
   if (irrecv.decode(&results)) {
+    Serial.print("Decode data: ");
+    Serial.println(results.value);
     isStopFromIR = false;
     currentKeyCode = results.value;
     if (currentKeyCode != 0xFFFFFFFF) {
       lastKeyCode = currentKeyCode;
     }
+    //Records the time that an input was given, where '4294967295' is the data that gets sent if
+    //an input is held in. An integer will be sent at the intitial press that corresponds to an inputted direction
+    //that is different from the '4294967295'.
+    if (currentKeyCode != 4294967295) {
+      pressTime = millis();
+      Serial.print("Time: ");
+      Serial.println(pressTime);
+    }
+
     switch (lastKeyCode) {
       case IR_REMOTE_KEYCODE_UP:
         motorRun(1, 1); //move forward
@@ -77,17 +92,20 @@ void loop() {
         motorRun(-1,-1); //move back
         break;
       case IR_REMOTE_KEYCODE_LEFT:
-        motorRun(-1, 1);  //turn left
+        motorRun(-1, 1);
         break;
       case IR_REMOTE_KEYCODE_RIGHT:
         motorRun(1, -1);  //turn right
         break;
       case IR_REMOTE_KEYCODE_MODE: //switch mode
         if (currentMode == SLOW_MODE){
-            setMode(MEDIUM_MODE);
+            Serial.println("Mode: Medium.");
+          setMode(MEDIUM_MODE);
         } else if ( currentMode == MEDIUM_MODE){
+          Serial.println("Mode: Fast.");
           setMode(FAST_MODE);
         } else {
+          Serial.println("Mode: Slow.");
           setMode(SLOW_MODE);
         }  
         break;
@@ -103,9 +121,10 @@ void loop() {
       }
       lastIRUpdateTime = millis();
     }
-  }
-}
 
+
+}
+}
 void setMode(int mode){
   currentMode = mode;
 }
@@ -127,22 +146,60 @@ void pinsSetup() {
 
 void motorRun(int directionl, int directionr) {
   int dirL = 0, dirR = 0;
-  int speedl = 0, speedr = 0;
+  //kan tas bort om dom funkar som global variabel, tvivlar dock
+  //int speedl = 0, speedr = 0;
 
- 
   switch (currentMode){
       case SLOW_MODE:
         speedl = (directionl * 90) * 1.3;
         speedr = directionr * 90;
         break;
+
       case MEDIUM_MODE:
-        speedl = (directionl * 130) * 1.17;
-        speedr = directionr * 130;
+
+        speedl = (directionl * 90) * 1.3;
+        speedr = directionr * 90;
+
+        //Compares current time to the time of a given input, accelerates after a certain time
+        //of the key being held in.
+        if (millis() >= pressTime + 500){
+          speedl = (directionl * 120) * 1.3; speedr = directionr * 120;
+          //break;
+        }
+        if (millis() >= pressTime + 1000){
+          speedl = (directionl * 150) * 1.3; speedr = directionr * 150;
+          break;
+        }
+
+        //Serial.println(speedr);
         break;
+
       case FAST_MODE:
-        speedl = directionl * 255;
-        speedr = directionr * 255;
-  }
+      
+        speedl = directionl * 90;
+        speedr = directionr * 90;
+
+          if (millis() >= pressTime + 500 && millis() < pressTime + 1000){
+            speedl = directionl * 120;
+            speedr = directionr * 120;
+          }
+          else if (millis() >= pressTime + 1000 && millis() < pressTime + 1500){
+            speedl = directionl * 170;
+            speedr = directionr * 170;
+          }
+
+          else if (millis() >= pressTime + 1500 && millis() < pressTime + 2000){
+            speedl = directionl * 220;
+            speedr = directionr * 220;
+          }
+
+          else if (millis() >= pressTime + 2000){
+            speedl = directionl * 255;
+            speedr = directionr * 255;
+          }  
+      Serial.print(speedr);
+      break;
+    }
 
   if (speedl >= 0) {
       dirL = 0 ^ MOTOR_DIRECTION;
@@ -166,7 +223,7 @@ void motorRun(int directionl, int directionr) {
       speedr = 0;
   }
 
-  
+
   digitalWrite(PIN_DIRECTION_LEFT, dirL);
   digitalWrite(PIN_DIRECTION_RIGHT, dirR);
   analogWrite(PIN_MOTOR_PWM_LEFT, speedl);
