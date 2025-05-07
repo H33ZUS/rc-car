@@ -2,6 +2,8 @@
 #include "networking.h"
 #include "input-handler.h"
 #include "timer.h"
+#include "user-interface.h"
+#include "image-loader.h"
 
 #include "color.h"
 #include "imgui.h"
@@ -59,6 +61,8 @@ int main(int argc, char** argv) {
         return 1;
     }
 
+    ArrowImages arrow_images = arrows::load_arrow_images();
+
     // Main loop
     while (!window::is_done()) {
         // Handle all window events
@@ -93,6 +97,8 @@ int main(int argc, char** argv) {
             continue;
         }
 
+        input_handler::InputState input_state = input_handler::get_input_state();
+        
         // Here the actual frame starts
         window::rendering::begin_frame();
 
@@ -133,11 +139,8 @@ int main(int argc, char** argv) {
             ImGui::Text(std::format("Current Speed Mode Value: {}", speed_mode).c_str());
 
             ImGui::Separator();
-            ImGui::Text("Last Key Presses:");
 
-            for (auto it = input_handler::log_entries.rbegin(); it != input_handler::log_entries.rend(); ++it) { // Use input_handler::log_entries
-                ImGui::Text("%s", it->c_str()); // ImGui::Text adds a newline by default
-            }
+            arrows::draw_arrows(input_state, arrow_images);
 
             ImGui::End();
         }
