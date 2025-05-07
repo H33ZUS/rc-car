@@ -4,10 +4,16 @@
 #include "IPAddress.h"
 
 #include "network/custom-protocol.h"
+#include "ultrasonic-sensor.h"
+
 
 namespace net {
   bool init(const char* ssid, const char* password, int listen_port);
   void process_incoming_packets();
+
+  namespace sensor {
+    void send_data(const ultrasonic::Data& data);
+  }
 
   namespace wifi {
     void connect_to_ssid(const char* ssid, const char* password);

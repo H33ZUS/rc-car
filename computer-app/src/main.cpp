@@ -1,7 +1,9 @@
+#include "network/custom-protocol.h"
 #include "window.h"
 #include "networking.h"
 #include "input-handler.h"
 #include "timer.h"
+#include "data-bridge.h"
 
 #include "color.h"
 #include "imgui.h"
@@ -116,6 +118,16 @@ int main(int argc, char** argv) {
                 ImGui::PushStyleColor(ImGuiCol_Text, color::red);
                 ImGui::Text("Unconnected");
                 ImGui::PopStyleColor();
+            }
+            UltrasonicSensorData sensor_data = data_bridge::retreive::ultrasonic_data();
+            ImGui::Text("Left: %d cm, Right: %d cm, Straight %d cm", sensor_data.left, sensor_data.right, sensor_data.straight);
+            if (sensor_data.left < 10 || sensor_data.right < 10 || sensor_data.straight < 10) {
+                ImGui::OpenPopup("Object detected");
+            
+                if (ImGui::BeginPopupModal("Object detected", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+                    ImGui::Text("Danger, you are close to something!");
+                    ImGui::EndPopup();
+                }
             }
             ImGui::End();
         }
