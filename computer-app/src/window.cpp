@@ -1,9 +1,11 @@
 #include "window.h"
 #include "input-handler.h"
 #include "color.h"
+#include "image-loader.h"
 
 #include "SDL3/SDL_events.h"
 #include "SDL3/SDL_video.h"
+#include "SDL3/SDL.h"
 #include "imgui.h"
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_sdlrenderer3.h"
@@ -52,6 +54,18 @@ namespace window {
         SDL_Window* get_window() {
             return internal::window;
         } 
+
+        SDL_Renderer* get_renderer() {
+            return internal::renderer;
+        }
+
+        Image load_texture(const char* file_path) {
+            Image image = {};
+
+            bool ret = load_texture_from_file(file_path, internal::renderer, &image.texture, &image.image_width, &image.image_height);
+
+            return image;
+        }
     }
 
     namespace rendering {
@@ -135,11 +149,12 @@ namespace window {
         while (SDL_PollEvent(&event))
         {
           static int last_send = 0;
-            ImGui_ImplSDL3_ProcessEvent(&event);
 
             if (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) {
                 // Call input_handler::process_keypress with the event AND the log callback
                 input_handler::process_keypress(event, log_callback);
+            } else {
+                ImGui_ImplSDL3_ProcessEvent(&event);
             }
 
             if (event.type == SDL_EVENT_QUIT)

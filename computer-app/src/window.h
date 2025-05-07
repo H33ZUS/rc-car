@@ -5,6 +5,16 @@ namespace window {
     namespace SDL {
         // Returns the internal SDL window in case it's needed
         SDL_Window* get_window();
+
+        SDL_Renderer* get_renderer();
+
+        struct Image {
+            SDL_Texture* texture;
+            int image_width;
+            int image_height;
+        };
+
+        Image load_texture(const char* file_path);
     }
 
     namespace rendering {
