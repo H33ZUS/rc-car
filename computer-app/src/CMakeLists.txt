@@ -5,6 +5,8 @@ Set(SOURCES
   window.cpp
   networking.cpp
   input-handler.cpp
+  image-loader.cpp
+  user-interface.cpp
   ${SHARED_DIR}/network/network-utils.cpp
   ${SHARED_DIR}/network/custom-protocol.cpp
 )
