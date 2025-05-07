@@ -5,6 +5,7 @@ Set(SOURCES
   window.cpp
   networking.cpp
   input-handler.cpp
+  data-bridge.cpp
   ${SHARED_DIR}/network/network-utils.cpp
   ${SHARED_DIR}/network/custom-protocol.cpp
 )
