@@ -30,7 +30,7 @@
 
 #define SLOW_MODE 0
 #define MEDIUM_MODE 1
-#define FAST_MODE 3
+#define FAST_MODE 2
 
 int currentMode = MEDIUM_MODE;
 unsigned long pressTime;
@@ -52,7 +52,7 @@ void resetCarAction();
 #define IR_REMOTE_KEYCODE_MODE    0xFFA857
 
 #define IR_UPDATE_TIMEOUT     120
-#define IR_CAR_SPEED          180
+//#define IR_CAR_SPEED          180
 
 IRrecv irrecv(PIN_IRREMOTE_RECV);
 decode_results results;
@@ -68,8 +68,8 @@ void setup() {
 
 void loop() {
   if (irrecv.decode(&results)) {
-    Serial.print("Decode data: ");
-    Serial.println(results.value);
+    //Serial.print("Decode data: ");
+    //Serial.println(results.value);
     isStopFromIR = false;
     currentKeyCode = results.value;
     if (currentKeyCode != 0xFFFFFFFF) {
@@ -149,79 +149,107 @@ void motorRun(int directionl, int directionr) {
 
   switch (currentMode){
       case SLOW_MODE:
-        speedl = (directionl * 90);
-        speedr = directionr * 90;
+        speedl = speedr = 90;
+        //speedr = 90;
+
+        if (directionl == 0) {
+          speedl = 0;
+        }
+          if (directionr == 0) {
+          speedr = 0;
+        }
         break;
 
       case MEDIUM_MODE:
 
-        speedl = (directionl * 150);
-        speedr = directionr * 150;
+      speedl = 150;
+      speedr = 150;
+
+      if (directionl == 0) {
+        speedl = 0;
+      }
+
+      if(directionr == 0) {
+        speedr = 0;
+      }
         break;
 
       case FAST_MODE:
+      speedl = 254;
+      speedr = 254;
 
-        speedl = directionl * 255;
-        speedr = directionr * 255;
-
-      Serial.print(speedr);
-      break;
+      if (directionl == 0) {
+        speedl = 0;
+      }    
+    
+      if(directionr == 0) {
+        speedr = 0;
+      }
+        break;
     }
-
-  if (speedl >= 0) {
-      dirL = 0 ^ MOTOR_DIRECTION;
-  } else {
-      dirL = 1 ^ MOTOR_DIRECTION;
-      speedl = -speedl;
-  }
-
-  if (speedr >= 0) {
-      dirR = 1 ^ MOTOR_DIRECTION;
-  } else {
-      dirR = 0 ^ MOTOR_DIRECTION;
-      speedr = -speedr; //* 0.95;
-  }
-
-  Serial.print(speedl);
-  Serial.print(" : ");
-  Serial.print(speedr);
-  Serial.print(" : ");
-  Serial.print(directionl);
-  Serial.print(" : ");
-  Serial.println(directionr);
 
   unsigned long max_time = 1000;
   unsigned long delta = millis() - pressTime;
   float coef = (float)delta / (float)max_time;
 
+  float test;
+
   if (delta < max_time){
-    speedl *= coef;
-    speedr *= coef;
+    if (directionr > 0){
+      speedr *= coef;
+    }
+    else if (directionr < 0) {
+      test = speedl * coef;
+      speedr = test - 255;
+    }
+    if (directionl > 0){
+      speedl *= coef;
+    }
+    else if (directionl < 0) {
+      test = speedl * coef;;
+      speedl = test - 255;
+    } 
+  }
 
+  if (speedl >= -255 && speedl < -175){
+    speedl = -175;
   }
-  if (speedl < 0 && speedl > -90){
-    speedl = 90 * directionl;
-  }
+
   else if (speedl > 0 && speedl < 90){
-    speedl = 90 * directionl;
+    speedl = 90;
   }
 
-  if (speedr < 0 && speedr > -90){
-    speedr = 90 * directionr;
+  if (speedr >= -255 && speedr < -175){
+    speedr = -175;
   }
 
   else if (speedr > 0 && speedr < 90){
-    speedr = 90 * directionr;
+    speedr = 90;
   }
 
-  /*Serial.print(speedl);
+  if (coef >= 1.0 && directionl < 0){
+    speedl = speedl - 255;
+  }
+
+  if (coef >= 1.0 && directionr < 0){
+    speedr = speedr - 255;
+  }
+
+  /*
+  Serial.print(speedl);
   Serial.print(" : ");
   Serial.print(speedr);
   Serial.print(" : ");
   Serial.print(delta);
   Serial.print(" : ");
-  Serial.println(coef);*/
-
+  Serial.print(coef);
+  Serial.print(" : ");
+  Serial.print(test);
+  Serial.print(" : ");
+  Serial.print(directionl);
+  Serial.print(" : ");
+  Serial.println(directionr);
+  */
 
   speedl = constrain(speedl, -255, 255);
   speedr = constrain(speedr, -255, 255);
@@ -232,11 +260,27 @@ void motorRun(int directionl, int directionr) {
       speedr = 0;
   }
 
+  if (speedl >= 0) {
+    dirL = 0 ^ MOTOR_DIRECTION;
+} else {
+    dirL = 1 ^ MOTOR_DIRECTION;
+    //speedl = -speedl;
+}
+
+if (speedr >= 0) {
+    dirR = 1 ^ MOTOR_DIRECTION;
+} else {
+    dirR = 0 ^ MOTOR_DIRECTION;
+    //speedr = -speedr; //* 0.95;
+}
+
 
   digitalWrite(PIN_DIRECTION_LEFT, dirL);
   digitalWrite(PIN_DIRECTION_RIGHT, dirR);
   analogWrite(PIN_MOTOR_PWM_LEFT, speedl);
   analogWrite(PIN_MOTOR_PWM_RIGHT, speedr);
+
+
 }
 
 
