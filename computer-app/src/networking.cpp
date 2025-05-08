@@ -1,6 +1,7 @@
 #include "networking.h"
 #include "input-handler.h"
 #include "timer.h"
+#include "data-bridge.h"
 
 #include <cstring>
 #include <print>
@@ -330,6 +331,16 @@ namespace net {
                             internal::is_authenticated = true;
                         }
 
+                        break;
+                    }
+                    case DataType::UltrasonicSensor: {
+                        UltrasonicPacket *packet = (UltrasonicPacket*)(buffer);
+                        if (packet_bytes < sizeof(UltrasonicPacket)) {
+                            std::println("Remaining bytes are smaller than auth packet {}/{}", packet_bytes, sizeof(UltrasonicPacket));
+                            return std::unexpected(Error::PartialRead);
+                        }
+                        UltrasonicSensorData data = custom_prot::ultrasonic_to_host_order(packet->sensor_data);
+                        data_bridge::receive::ultrasonic_data(data);
                         break;
                     }
                     default:

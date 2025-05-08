@@ -1,9 +1,13 @@
+#include "network/custom-protocol.h"
 #include "window.h"
 #include "networking.h"
 #include "input-handler.h"
 #include "timer.h"
+<<<<<<< computer-app/src/main.cpp
 #include "user-interface.h"
 #include "image-loader.h"
+#include "data-bridge.h"
+>>>>>>> computer-app/src/main.cpp
 
 #include "color.h"
 #include "imgui.h"
@@ -128,6 +132,7 @@ int main(int argc, char** argv) {
                 ImGui::Text("Unconnected");
                 ImGui::PopStyleColor();
             }
+<<<<<<< computer-app/src/main.cpp
 
             ImGui::Separator();
             ImGui::Text("Speed Mode:");
@@ -142,6 +147,17 @@ int main(int argc, char** argv) {
 
             arrows::draw_arrows(input_state, arrow_images);
 
+            UltrasonicSensorData sensor_data = data_bridge::retreive::ultrasonic_data();
+            ImGui::Text("Left: %d cm, Right: %d cm, Straight %d cm", sensor_data.left, sensor_data.right, sensor_data.straight);
+            if (sensor_data.left < 10 || sensor_data.right < 10 || sensor_data.straight < 10) {
+                ImGui::OpenPopup("Object detected");
+            
+                if (ImGui::BeginPopupModal("Object detected", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+                    ImGui::Text("Danger, you are close to something!");
+                    ImGui::EndPopup();
+                }
+            }
+>>>>>>> computer-app/src/main.cpp
             ImGui::End();
         }
 
