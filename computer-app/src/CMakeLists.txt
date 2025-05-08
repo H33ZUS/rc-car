@@ -5,7 +5,11 @@ Set(SOURCES
   window.cpp
   networking.cpp
   input-handler.cpp
+<<<<<<< computer-app/src/CMakeLists.txt
+  image-loader.cpp
+  user-interface.cpp
   data-bridge.cpp
+>>>>>>> computer-app/src/CMakeLists.txt
   ${SHARED_DIR}/network/network-utils.cpp
   ${SHARED_DIR}/network/custom-protocol.cpp
 )
