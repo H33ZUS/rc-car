@@ -3,11 +3,9 @@
 #include "networking.h"
 #include "input-handler.h"
 #include "timer.h"
-<<<<<<< computer-app/src/main.cpp
 #include "user-interface.h"
 #include "image-loader.h"
 #include "data-bridge.h"
->>>>>>> computer-app/src/main.cpp
 
 #include "color.h"
 #include "imgui.h"
@@ -132,7 +130,6 @@ int main(int argc, char** argv) {
                 ImGui::Text("Unconnected");
                 ImGui::PopStyleColor();
             }
-<<<<<<< computer-app/src/main.cpp
 
             ImGui::Separator();
             ImGui::Text("Speed Mode:");
@@ -157,7 +154,6 @@ int main(int argc, char** argv) {
                     ImGui::EndPopup();
                 }
             }
->>>>>>> computer-app/src/main.cpp
             ImGui::End();
         }
 
