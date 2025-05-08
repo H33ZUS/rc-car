@@ -35,11 +35,13 @@
 int currentMode = MEDIUM_MODE;
 unsigned long pressTime;
 
-int speedl; int speedr;
+int speedl = 0; int speedr = 0;
+
+int dirR = 0; int dirL = 0;
 
 
 void pinsSetup();
-void motorRun(int speedl, int speedr);
+void motorRun(int speedMode);
 void setMode(int mode);
 void resetCarAction();
 
@@ -86,16 +88,16 @@ void loop() {
 
     switch (lastKeyCode) {
       case IR_REMOTE_KEYCODE_UP:
-        motorRun(1, 1); //move forward
+        motorRun(0); //move forward
         break;
       case IR_REMOTE_KEYCODE_DOWN:
-        motorRun(-1,-1); //move back
+        motorRun(1); //move back
         break;
       case IR_REMOTE_KEYCODE_LEFT:
-        motorRun(-1, 1); //move left
+        motorRun(2); //move left
         break;
       case IR_REMOTE_KEYCODE_RIGHT:
-        motorRun(1, -1);  //turn right
+        motorRun(3);  //turn right
         break;
       case IR_REMOTE_KEYCODE_MODE: //switch mode
         if (currentMode == SLOW_MODE){
@@ -117,7 +119,7 @@ void loop() {
     if (millis() - lastIRUpdateTime > IR_UPDATE_TIMEOUT) {
       if (!isStopFromIR) {
         isStopFromIR = true;
-        motorRun(0, 0);
+        motorRun(-1);
       }
       lastIRUpdateTime = millis();
     }
@@ -144,113 +146,92 @@ void pinsSetup() {
 
 }
 
-void motorRun(int directionl, int directionr) {
-  int dirL = 0, dirR = 0;
-
-  switch (currentMode){
-      case SLOW_MODE:
-        speedl = speedr = 90;
-        //speedr = 90;
-
-        if (directionl == 0) {
-          speedl = 0;
-        }
-          if (directionr == 0) {
-          speedr = 0;
-        }
-        break;
-
-      case MEDIUM_MODE:
-
-      speedl = 150;
-      speedr = 150;
-
-      if (directionl == 0) {
-        speedl = 0;
-      }
-
-      if(directionr == 0) {
-        speedr = 0;
-      }
-        break;
-
-      case FAST_MODE:
-      speedl = 254;
-      speedr = 254;
-
-      if (directionl == 0) {
-        speedl = 0;
-      }    
-    
-      if(directionr == 0) {
-        speedr = 0;
-      }
-        break;
-    }
-
+void motorRun(int direction) {
   unsigned long max_time = 1000;
   unsigned long delta = millis() - pressTime;
   float coef = (float)delta / (float)max_time;
 
-  float test;
+  switch (currentMode){
+    case SLOW_MODE:
+      speedl = speedr = 90;
 
-  if (delta < max_time){
-    if (directionr > 0){
+      break;
+
+    case MEDIUM_MODE:
+
+    speedl = speedr = 150;
+
+      break;
+
+    case FAST_MODE:
+    speedl = speedr = 254;
+
+      break;
+  }
+
+  switch (direction){
+    case -1:
+
+    speedl = speedr = 0;
+    break;
+
+    case 0:
+    if (delta < max_time){
+      speedr = speedl *= coef;
+    }
+
+    if (speedr > 0 && speedr < 90){
+      speedr = speedl = 90;
+    }
+    dirL = 0; dirR = 1;
+    break;
+
+    case 1:
+    if (delta < max_time){
+      speedl = speedr = (speedr * coef) - 255;
+    }
+
+    if (speedr >= -255 && speedr < -175){
+      speedl = speedr = -175;
+    }
+    dirL = 1; dirR = 0;
+    break;
+
+    case 2:
+
+    if (delta < max_time){
+      speedl = (speedl * coef) -255;
       speedr *= coef;
     }
-    else if (directionr < 0) {
-      test = speedl * coef;
-      speedr = test - 255;
+
+    if (speedr > 0 && speedr < 90){
+      speedr = 90;
     }
-    if (directionl > 0){
+
+    if (speedl >= -255 && speedl < -175){
+      speedl = -175;
+    }
+    dirL = 1; dirR = 1;
+    break;
+
+    case 3:
+
+    if (delta < max_time){
+      speedr = (speedr * coef) -255;
       speedl *= coef;
     }
-    else if (directionl < 0) {
-      test = speedl * coef;;
-      speedl = test - 255;
-    } 
+
+    if (speedl > 0 && speedl < 90){
+      speedl = 90;
+    }
+
+    if (speedr >= -255 && speedr < -175){
+      speedr = -175;
+    }
+    dirL = 0; dirR = 0;
+    break;
   }
-
-  if (speedl >= -255 && speedl < -175){
-    speedl = -175;
-  }
-
-  else if (speedl > 0 && speedl < 90){
-    speedl = 90;
-  }
-
-  if (speedr >= -255 && speedr < -175){
-    speedr = -175;
-  }
-
-  else if (speedr > 0 && speedr < 90){
-    speedr = 90;
-  }
-
-  if (coef >= 1.0 && directionl < 0){
-    speedl = speedl - 255;
-  }
-
-  if (coef >= 1.0 && directionr < 0){
-    speedr = speedr - 255;
-  }
-
-  /*
-  Serial.print(speedl);
-  Serial.print(" : ");
-  Serial.print(speedr);
-  Serial.print(" : ");
-  Serial.print(delta);
-  Serial.print(" : ");
-  Serial.print(coef);
-  Serial.print(" : ");
-  Serial.print(test);
-  Serial.print(" : ");
-  Serial.print(directionl);
-  Serial.print(" : ");
-  Serial.println(directionr);
-  */
-
+  
   speedl = constrain(speedl, -255, 255);
   speedr = constrain(speedr, -255, 255);
   
@@ -260,30 +241,14 @@ void motorRun(int directionl, int directionr) {
       speedr = 0;
   }
 
-  if (speedl >= 0) {
-    dirL = 0 ^ MOTOR_DIRECTION;
-} else {
-    dirL = 1 ^ MOTOR_DIRECTION;
-    //speedl = -speedl;
-}
-
-if (speedr >= 0) {
-    dirR = 1 ^ MOTOR_DIRECTION;
-} else {
-    dirR = 0 ^ MOTOR_DIRECTION;
-    //speedr = -speedr; //* 0.95;
-}
-
-
   digitalWrite(PIN_DIRECTION_LEFT, dirL);
   digitalWrite(PIN_DIRECTION_RIGHT, dirR);
   analogWrite(PIN_MOTOR_PWM_LEFT, speedl);
   analogWrite(PIN_MOTOR_PWM_RIGHT, speedr);
 
-
 }
 
 
 void resetCarAction() {
-	motorRun(0, 0);
+	motorRun(-1);
 }
