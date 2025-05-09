@@ -106,7 +106,9 @@ int main(int argc, char** argv) {
 
         if (p_open) 
         {
-            ImGui::SetNextWindowSize(ImVec2(1920, 1080), ImGuiCond_FirstUseEver);
+            ImGuiViewport* viewport = ImGui::GetMainViewport();
+            ImGui::SetNextWindowPos(viewport->WorkPos);
+            ImGui::SetNextWindowSize(viewport->WorkSize);
 
             ImGui::Begin("CAR-E PC", &p_open, ImGuiWindowFlags_NoCollapse);
             if (ImGui::Button("Button"))
