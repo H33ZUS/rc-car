@@ -41,12 +41,12 @@ int speedl = 0; int speedr = 0;
 
 int dirR = 0; int dirL = 0;
 
+bool accelerate;
 
 void pinsSetup();
 void motorRun(int speedMode);
 void setMode(int mode);
 void resetCarAction();
-
 
 //define key, the code can not be changed.
 #define IR_REMOTE_KEYCODE_UP      0xFF02FD
@@ -152,13 +152,11 @@ void pinsSetup() {
 }
 
 void motorRun(int direction) {
-  unsigned long max_time = 1000;
+  unsigned long max_time = 500;
   unsigned long delta = millis() - pressTime;
   float coef = (float)delta / (float)max_time;
 
-
   //the acceleration period, set by comparing time of initial input press and current time
-  bool accelerate = false;
   if (delta < max_time){
     accelerate = true;
   }
@@ -169,7 +167,7 @@ void motorRun(int direction) {
   //speed modes, sets the max speed for the car depending on mode
   switch (currentMode){
     case SLOW_MODE:
-      speedl = speedr = 90;
+        speedl = speedr = 90;
       break;
 
     case MEDIUM_MODE:
@@ -208,6 +206,10 @@ void motorRun(int direction) {
     break;
 
     case 2:
+    //slow mode requires more power in turns
+    if (currentMode == SLOW_MODE){
+      speedl = speedr = 150;
+    }
     if (accelerate){
       speedl = (speedl * coef) -255;
       speedr *= coef;
@@ -222,6 +224,9 @@ void motorRun(int direction) {
     break;
 
     case 3:
+    if (currentMode == SLOW_MODE){
+      speedl = speedr = 150;
+    }
     if (accelerate){
       speedr = (speedr * coef) -255;
       speedl *= coef;
@@ -245,7 +250,7 @@ void motorRun(int direction) {
   }
 
   //print speeds for debugging
-  #ifdef DEBUG
+  #if DEBUG
   Serial.print(speedl);
   Serial.print(" : ");
   Serial.println(speedr);
