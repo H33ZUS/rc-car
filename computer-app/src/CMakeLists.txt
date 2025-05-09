@@ -8,6 +8,7 @@ Set(SOURCES
   image-loader.cpp
   user-interface.cpp
   data-bridge.cpp
+  network-initialization.cpp
   ${SHARED_DIR}/network/network-utils.cpp
   ${SHARED_DIR}/network/custom-protocol.cpp
 )

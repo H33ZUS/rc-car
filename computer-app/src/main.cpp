@@ -6,6 +6,7 @@
 #include "user-interface.h"
 #include "image-loader.h"
 #include "data-bridge.h"
+#include "network-initialization.h"
 
 #include "color.h"
 #include "imgui.h"
@@ -16,7 +17,7 @@
 // Main code
 int main(int argc, char** argv) {
 
-    if (argc != 3) {
+    if (argc != 3) { // Number of arguments
         std::println("usage: carui [ip] [port]");
         return 1;
     }
@@ -36,33 +37,15 @@ int main(int argc, char** argv) {
     int speed_mode = 1;
 
     // init network
-    auto ret = net::initialize_winsock();
-    if (!ret) {
-        std::println("Failed to setup winsock. Err: {}", net::error::to_string(ret.error()));
+    // check for network errors
+    int net_init = init::init_network(ip, port);
+    if (net_init == 1) {
         return 1;
     }
+    auto socket = get_socket(ip, port);
+    auto ret = get_ret();
 
-    auto socket = net::connect(ip.c_str(), port);
-    if (!socket) {
-        net::cleanup();
-        std::println("Failed to connect to the Wio Terminal. Err: {}", net::error::to_string(socket.error()));
-        return 1;
-    }
-
-    auto auth_result = net::auth::send_auth();
-    if (!auth_result) {
-        net::cleanup();
-        std::println("Failed to send auth request. Err: {}", net::error::to_string(auth_result.error()));
-        return 1;
-    }
-
-    auto callback_ret = net::user_input::register_key_event_callback();
-    if (!callback_ret) {
-        net::cleanup();
-        std::println("Failed to register event callback");
-        return 1;
-    }
-
+    // load images for arrows
     ArrowImages arrow_images = arrows::load_arrow_images();
 
     // Main loop
