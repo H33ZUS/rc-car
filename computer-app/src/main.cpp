@@ -149,11 +149,14 @@ int main(int argc, char** argv) {
             UltrasonicSensorData sensor_data = data_bridge::retreive::ultrasonic_data();
             ImGui::Text("Left: %d cm, Right: %d cm, Straight %d cm", sensor_data.left, sensor_data.right, sensor_data.straight);
             if (sensor_data.left < 10 || sensor_data.right < 10 || sensor_data.straight < 10) {
-                ImGui::OpenPopup("Object detected");
+
+                if (net::auth::is_authenticated() && (sensor_data.left != 0 || sensor_data.right != 0 || sensor_data.straight != 0)) {
+                    ImGui::OpenPopup("Object detected");
             
-                if (ImGui::BeginPopupModal("Object detected", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
-                    ImGui::Text("Danger, you are close to something!");
-                    ImGui::EndPopup();
+                    if (ImGui::BeginPopupModal("Object detected", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+                        ImGui::Text("Danger, you are close to something!");
+                        ImGui::EndPopup();
+                    }
                 }
             }
             ImGui::End();
