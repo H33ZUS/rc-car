@@ -98,6 +98,14 @@ namespace window {
 
             io.Fonts->Clear(); // Clear any default fonts loaded
             const char* font_path = "../../fonts/tahoma.ttf";
+            FILE* font_file = fopen(font_path, "rb");
+            if (font_file) {
+                fclose(font_file);
+                FontBase = io.Fonts->AddFontFromFileTTF(font_path, 28.0f);
+            } else {
+                fprintf(stderr, "Error: Font file not found: %s\n", font_path);
+                FontBase = io.Fonts->AddFontDefault();
+            }
 
             FontBase = io.Fonts->AddFontFromFileTTF(font_path, 28.0f);
 
