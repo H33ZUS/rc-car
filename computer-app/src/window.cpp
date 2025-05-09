@@ -97,7 +97,7 @@ namespace window {
             // io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable Gamepad Controls
 
             io.Fonts->Clear(); // Clear any default fonts loaded
-            const char* font_path = "../../fonts/tahoma.ttf";
+            const char* font_path = "fonts/tahoma.ttf";
 
             FontBase = io.Fonts->AddFontFromFileTTF(font_path, 28.0f);
 
