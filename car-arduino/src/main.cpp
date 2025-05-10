@@ -157,12 +157,13 @@ void motorRun(int direction) {
   float coef = (float)delta / (float)max_time;
 
   //the acceleration period, set by comparing time of initial input press and current time
-  if (delta < max_time){
-    accelerate = true;
-  }
-  else {
-    accelerate = false;
-  }
+    if (delta < max_time){
+      speedr = speedl *= coef;
+    }
+
+    if (speedr > 0 && speedr < 90){
+      speedr = speedl = 90;
+    }
 
   //speed modes, sets the max speed for the car depending on mode
   switch (currentMode){
@@ -179,70 +180,27 @@ void motorRun(int direction) {
       break;
   }
 
-  //directional cases, front(0), back(1), left(2), right(3), case -1 is stop/motors off
-  switch (direction){
-    case -1:
-    speedl = speedr = 0;
-    break;
+  //directional assignments
+    if (direction == 0 && direction == 3){
+    dirL = 0;
+    }
+    else {
+    dirL = 1;
+    }
 
-    case 0:
-    if (accelerate){
-      speedr = speedl *= coef;
+    if (direction == 1 && direction == 2){
+    dirR = 1;
     }
-    if (speedr > 0 && speedr < 90){
-      speedr = speedl = 90;
+    else {
+    dirR = 0;
     }
-    dirL = 0; dirR = 1;
-    break;
 
-    case 1:
-    if (accelerate){
-      speedl = speedr = (speedr * coef) - 255;
+    if (currentMode == SLOW_MODE && (direction == 2 || direction == 3)) {
+    speedl = speedr = 150;
     }
-    if (speedr >= -255 && speedr < -165){
-      speedl = speedr = -165;
-    }
-    dirL = 1; dirR = 0;
-    break;
 
-    case 2:
-    //slow mode requires more power in turns
-    if (currentMode == SLOW_MODE){
-      speedl = speedr = 150;
-    }
-    if (accelerate){
-      speedl = (speedl * coef) -255;
-      speedr *= coef;
-    }
-    if (speedr > 0 && speedr < 90){
-      speedr = 90;
-    }
-    if (speedl >= -255 && speedl < -165){
-      speedl = -165;
-    }
-    dirL = 1; dirR = 1;
-    break;
-
-    case 3:
-    if (currentMode == SLOW_MODE){
-      speedl = speedr = 150;
-    }
-    if (accelerate){
-      speedr = (speedr * coef) -255;
-      speedl *= coef;
-    }
-    if (speedl > 0 && speedl < 90){
-      speedl = 90;
-    }
-    if (speedr >= -255 && speedr < -165){
-      speedr = -165;
-    }
-    dirL = 0; dirR = 0;
-    break;
-  }
-
-  speedl = constrain(speedl, -255, 255);
-  speedr = constrain(speedr, -255, 255);
+  speedl = constrain(speedl, 0, 255);
+  speedr = constrain(speedr, 0, 255);
   
   if (abs(speedl) < MOTOR_PWM_DEAD && abs(speedr) < MOTOR_PWM_DEAD) {
       speedl = 0;
