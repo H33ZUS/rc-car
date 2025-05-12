@@ -8,6 +8,8 @@
 #include "accelerometer.h"
 #include "groveAccelerometer.h"
 #include "MMA7660.h"
+#include "ultrasonic-sensor.h"
+#include "pins.h"
 
 #define WIFI_SSID "Noah's Galaxy S22 Ultra"
 #define WIFI_PASSWORD "hejhejhej"
@@ -27,6 +29,9 @@ void setup() {
     accelerometer::initial();
     groveAccel::initial();
     lcd::init_display();
+
+    pinMode(pin::hc_sr04_trig, OUTPUT);
+    pinMode(pin::hc_sr04_echo, INPUT);
 }
 
 void loop() {
@@ -63,7 +68,11 @@ void loop() {
         ir_emitter::emit_right();
     }
    
-
+    static int last_send = millis();
+    if (millis()-last_send > 100){
+        last_send = millis();
+        ultrasonic::send_distance();
+    }
     lcd::reset_drawing_offsets();
     yield();
 }

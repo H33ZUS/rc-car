@@ -1,0 +1,57 @@
+image: archlinux:latest
+
+variables:
+  CC: "gcc"  
+  CXX: "g++"
+  PLATFORMIO_HOME: "$CI_PROJECT_DIR/.platformio"  # local platformio install
+
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - .platformio/          
+    - computer-app/build/   
+    - car-arduino/.pio/           
+
+before_script:
+  - pacman -Syu --noconfirm
+  - pacman -S --needed --noconfirm base-devel cmake git python pkgconf glib2 gtk3 gcc
+
+  # install platformio if not cached
+  - if ! command -v platformio >/dev/null; then
+      curl -fsSL -o get-platformio.py https://raw.githubusercontent.com/platformio/platformio-core-installer/master/get-platformio.py;
+      export PLATFORMIO_CORE_DIR="$PLATFORMIO_HOME";
+      python get-platformio.py;
+    fi
+  - export PATH="$PLATFORMIO_HOME/penv/bin:$PATH"
+
+  - git submodule update --init --recursive
+
+stages:
+  - build
+  - test
+
+build-job:
+  stage: build
+  tags:
+    - docker
+  script:
+    - cd computer-app
+    - cmake -S . -B build -DCMAKE_CXX_STANDARD=23
+    - cmake --build build --parallel $(nproc)  # faster builds
+    
+    - cd ../car-arduino
+    - pio run
+  artifacts:
+    paths:
+      - computer-app/build/  # pass to test stage
+    expire_in: 1 hour
+
+test-job:
+  stage: test
+  tags:
+    - docker
+  needs: ["build-job"]  # wait for build
+  script:
+    - cd computer-app/build
+    - ctest --output-on-failure --verbose --parallel $(nproc)  # parallel tests
