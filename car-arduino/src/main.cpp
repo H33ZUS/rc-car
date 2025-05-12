@@ -32,6 +32,14 @@
 #define MEDIUM_MODE 1
 #define FAST_MODE 2
 
+enum Directions {
+  Stop = -1,
+  Forward = 0,
+  Backward = 1,
+  Left = 2,
+  Right = 3,
+};
+
 //#define DEBUG
 
 int currentMode = MEDIUM_MODE;
@@ -90,19 +98,19 @@ void loop() {
 
     switch (lastKeyCode) {
       case IR_REMOTE_KEYCODE_UP:
-        motorRun(0); //move forward
+        motorRun(Directions::Forward); //move forward
         break;
 
       case IR_REMOTE_KEYCODE_DOWN:
-        motorRun(1); //move back
+        motorRun(Directions::Backward); //move back
         break;
 
       case IR_REMOTE_KEYCODE_LEFT:
-        motorRun(2); //move left
+        motorRun(Directions::Left); //move left
         break;
 
       case IR_REMOTE_KEYCODE_RIGHT:
-        motorRun(3);  //turn right
+        motorRun(Directions::Right);  //turn right
         break;
 
       case IR_REMOTE_KEYCODE_MODE: //switch mode
@@ -126,7 +134,7 @@ void loop() {
     if (millis() - lastIRUpdateTime > IR_UPDATE_TIMEOUT) {
       if (!isStopFromIR) {
         isStopFromIR = true;
-        motorRun(-1);
+        motorRun(Directions::Stop);
       }
       lastIRUpdateTime = millis();
     }
@@ -159,54 +167,56 @@ void motorRun(int direction) {
   //speed modes, sets the max speed for the car depending on mode
   switch (currentMode){
     case SLOW_MODE:
-        speedl = speedr = 90;
-      break;
+    speedl = speedr = 90;
+    break;
 
     case MEDIUM_MODE:
     speedl = speedr = 150;
-      break;
+    break;
 
     case FAST_MODE:
     speedl = speedr = 254;
-      break;
+    break;
   }
 
   //the acceleration period, set by comparing time of initial input press and current time
-    if (delta < max_time){
-      speedr = speedl *= coef;
-    }
+  if (delta < max_time){
+    speedr = speedl *= coef;
+  }
 
-    if (speedr > 0 && speedr < 90){
-      speedr = speedl = 90;
-    }
+  if (speedr > 0 && speedr < 90){
+    speedr = speedl = 90;
+  }
 
-    if (currentMode == SLOW_MODE && (direction == 2 || direction == 3)) {
+  //increase speed in turns when in slow mode as it requires more power to do them smoothly
+  if (currentMode == SLOW_MODE && (direction == Directions::Right || direction == Directions::Left)) {
     speedl = speedr = 150;
-    }
+  }
 
-  //directional assignments
-  //up 0:1, down 1:0, left 1:1, right 0:0
-    switch (direction){
-      case -1:
-      speedl = speedr = 0;
-      break;
+  //directional assignments, dirL = 0 means left wheels forward, dirR = 0 means right wheels backward,
+  //dirL = 1 and dirR = 1 means the reverse direction
+  switch (direction){
+    case Directions::Stop:
+    //stops the car, no dirL/R needed
+    speedl = speedr = 0;
+    break;
 
-      case 0:
-      dirL = 0, dirR = 1;
-      break;
+    case Directions::Forward:
+    dirL = 0, dirR = 1;
+    break;
 
-      case 1:
-      dirL = 1, dirR = 0;
-      break;
+    case Directions::Backward:
+    dirL = 1, dirR = 0;
+    break;
 
-      case 2:
-      dirL = dirR = 1;
-      break;
+    case Directions::Left:
+    dirL = dirR = 1;
+    break;
 
-      case 3:
-      dirL = dirR = 0;
-      break;
-    }
+    case Directions::Right:
+    dirL = dirR = 0;
+    break;
+  }
 
   speedl = constrain(speedl, 0, 255);
   speedr = constrain(speedr, 0, 255);
