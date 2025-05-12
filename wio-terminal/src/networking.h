@@ -3,7 +3,7 @@
 
 #include "IPAddress.h"
 
-#include "network/custom-protocol.h"
+#include "../../shared/network/custom-protocol.h"
 
 namespace net {
   bool init(const char* ssid, const char* password, int listen_port);
