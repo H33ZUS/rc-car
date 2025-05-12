@@ -29,4 +29,28 @@ namespace accelerometer {
   delay(150);
 
   }
+
+  void printAcc() {
+    float x, y, z;
+
+    x = y = z = 0.0;
+
+    lis.getAcceleration(&x, &y, &z);
+
+    int x_value = x * 25;
+
+    Serial.printf("X: %f Y: %f Z: %f\n", x, y, z);
+    delay(150);
+  }
+
+  void printAccX() {
+    int range = 25;
+    float x = lis.getAccelerationX();
+
+    int x_value = x * range;
+
+    Serial.printf("X_value: %d X: %f\n", x_value, x);
+
+    delay(50);
+  }
 }

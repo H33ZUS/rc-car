@@ -4,6 +4,8 @@
 namespace accelerometer {
     void initial();
     void printAccVal();
+    void printAcc();
+    void printAccX();
 }
 
 #endif

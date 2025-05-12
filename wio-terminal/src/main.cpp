@@ -6,6 +6,8 @@
 #include "ir-emitter.h"
 #include "lcd-screen.h"
 #include "accelerometer.h"
+#include "groveAccelerometer.h"
+#include "MMA7660.h"
 
 #define WIFI_SSID "Noah's Galaxy S22 Ultra"
 #define WIFI_PASSWORD "hejhejhej"
@@ -23,6 +25,7 @@ void setup() {
     // Initialize wifi and set up udp socket
     net::init(WIFI_SSID, WIFI_PASSWORD, UDP_PORT);
     accelerometer::initial();
+    groveAccel::initial();
     lcd::init_display();
 }
 
@@ -42,7 +45,10 @@ void loop() {
     lcd::write_label_screen(F("Right:"), BOOL_TO_STR(input_state.right));
     #endif // DEBUG    
 
-    accelerometer::printAccVal();
+    //accelerometer::printAccVal();
+    //accelerometer::printAcc();
+    //accelerometer::printAccX();
+    groveAccel::printAccel();
 
     if (input_state.forward) {
         ir_emitter::emit_forward();
