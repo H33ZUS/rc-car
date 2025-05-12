@@ -156,15 +156,6 @@ void motorRun(int direction) {
   unsigned long delta = millis() - pressTime;
   float coef = (float)delta / (float)max_time;
 
-  //the acceleration period, set by comparing time of initial input press and current time
-    if (delta < max_time){
-      speedr = speedl *= coef;
-    }
-
-    if (speedr > 0 && speedr < 90){
-      speedr = speedl = 90;
-    }
-
   //speed modes, sets the max speed for the car depending on mode
   switch (currentMode){
     case SLOW_MODE:
@@ -180,23 +171,41 @@ void motorRun(int direction) {
       break;
   }
 
-  //directional assignments
-    if (direction == 0 && direction == 3){
-    dirL = 0;
-    }
-    else {
-    dirL = 1;
+  //the acceleration period, set by comparing time of initial input press and current time
+    if (delta < max_time){
+      speedr = speedl *= coef;
     }
 
-    if (direction == 1 && direction == 2){
-    dirR = 1;
-    }
-    else {
-    dirR = 0;
+    if (speedr > 0 && speedr < 90){
+      speedr = speedl = 90;
     }
 
     if (currentMode == SLOW_MODE && (direction == 2 || direction == 3)) {
     speedl = speedr = 150;
+    }
+
+  //directional assignments
+  //up 0:1, down 1:0, left 1:1, right 0:0
+    switch (direction){
+      case -1:
+      speedl = speedr = 0;
+      break;
+
+      case 0:
+      dirL = 0, dirR = 1;
+      break;
+
+      case 1:
+      dirL = 1, dirR = 0;
+      break;
+
+      case 2:
+      dirL = dirR = 1;
+      break;
+
+      case 3:
+      dirL = dirR = 0;
+      break;
     }
 
   speedl = constrain(speedl, 0, 255);
@@ -207,11 +216,19 @@ void motorRun(int direction) {
       speedr = 0;
   }
 
+  if (direction == -1){
+    speedl = speedr = 0;
+  }
+
   //print speeds for debugging
-  #if DEBUG
+  #ifdef DEBUG
   Serial.print(speedl);
   Serial.print(" : ");
-  Serial.println(speedr);
+  Serial.print(speedr);
+  Serial.print(" : ");
+  Serial.print(dirL);
+  Serial.print(" : ");
+  Serial.println(dirR);
   #endif //DEBUG
 
   digitalWrite(PIN_DIRECTION_LEFT, dirL);
