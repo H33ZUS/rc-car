@@ -32,6 +32,14 @@
 #define MEDIUM_MODE 1
 #define FAST_MODE 2
 
+enum Directions {
+  Stop = -1,
+  Forward = 0,
+  Backward = 1,
+  Left = 2,
+  Right = 3,
+};
+
 //#define DEBUG
 
 int currentMode = MEDIUM_MODE;
@@ -90,19 +98,19 @@ void loop() {
 
     switch (lastKeyCode) {
       case IR_REMOTE_KEYCODE_UP:
-        motorRun(0); //move forward
+        motorRun(Directions::Forward); //move forward
         break;
 
       case IR_REMOTE_KEYCODE_DOWN:
-        motorRun(1); //move back
+        motorRun(Directions::Backward); //move back
         break;
 
       case IR_REMOTE_KEYCODE_LEFT:
-        motorRun(2); //move left
+        motorRun(Directions::Left); //move left
         break;
 
       case IR_REMOTE_KEYCODE_RIGHT:
-        motorRun(3);  //turn right
+        motorRun(Directions::Right);  //turn right
         break;
 
       case IR_REMOTE_KEYCODE_MODE: //switch mode
@@ -126,7 +134,7 @@ void loop() {
     if (millis() - lastIRUpdateTime > IR_UPDATE_TIMEOUT) {
       if (!isStopFromIR) {
         isStopFromIR = true;
-        motorRun(-1);
+        motorRun(Directions::Stop);
       }
       lastIRUpdateTime = millis();
     }
@@ -156,104 +164,81 @@ void motorRun(int direction) {
   unsigned long delta = millis() - pressTime;
   float coef = (float)delta / (float)max_time;
 
-  //the acceleration period, set by comparing time of initial input press and current time
-  if (delta < max_time){
-    accelerate = true;
-  }
-  else {
-    accelerate = false;
-  }
-
   //speed modes, sets the max speed for the car depending on mode
   switch (currentMode){
     case SLOW_MODE:
-        speedl = speedr = 90;
-      break;
+    speedl = speedr = 90;
+    break;
 
     case MEDIUM_MODE:
     speedl = speedr = 150;
-      break;
+    break;
 
     case FAST_MODE:
     speedl = speedr = 254;
-      break;
+    break;
   }
 
-  //directional cases, front(0), back(1), left(2), right(3), case -1 is stop/motors off
+  //the acceleration period, set by comparing time of initial input press and current time
+  if (delta < max_time){
+    speedr = speedl *= coef;
+  }
+
+  if (speedr > 0 && speedr < 90){
+    speedr = speedl = 90;
+  }
+
+  //increase speed in turns when in slow mode as it requires more power to do them smoothly
+  if (currentMode == SLOW_MODE && (direction == Directions::Right || direction == Directions::Left)) {
+    speedl = speedr = 150;
+  }
+
+  //directional assignments, dirL = 0 means left wheels forward, dirR = 0 means right wheels backward,
+  //dirL = 1 and dirR = 1 means the reverse direction
   switch (direction){
-    case -1:
+    case Directions::Stop:
+    //stops the car, no dirL/R needed
     speedl = speedr = 0;
     break;
 
-    case 0:
-    if (accelerate){
-      speedr = speedl *= coef;
-    }
-    if (speedr > 0 && speedr < 90){
-      speedr = speedl = 90;
-    }
-    dirL = 0; dirR = 1;
+    case Directions::Forward:
+    dirL = 0, dirR = 1;
     break;
 
-    case 1:
-    if (accelerate){
-      speedl = speedr = (speedr * coef) - 255;
-    }
-    if (speedr >= -255 && speedr < -165){
-      speedl = speedr = -165;
-    }
-    dirL = 1; dirR = 0;
+    case Directions::Backward:
+    dirL = 1, dirR = 0;
     break;
 
-    case 2:
-    //slow mode requires more power in turns
-    if (currentMode == SLOW_MODE){
-      speedl = speedr = 150;
-    }
-    if (accelerate){
-      speedl = (speedl * coef) -255;
-      speedr *= coef;
-    }
-    if (speedr > 0 && speedr < 90){
-      speedr = 90;
-    }
-    if (speedl >= -255 && speedl < -165){
-      speedl = -165;
-    }
-    dirL = 1; dirR = 1;
+    case Directions::Left:
+    dirL = dirR = 1;
     break;
 
-    case 3:
-    if (currentMode == SLOW_MODE){
-      speedl = speedr = 150;
-    }
-    if (accelerate){
-      speedr = (speedr * coef) -255;
-      speedl *= coef;
-    }
-    if (speedl > 0 && speedl < 90){
-      speedl = 90;
-    }
-    if (speedr >= -255 && speedr < -165){
-      speedr = -165;
-    }
-    dirL = 0; dirR = 0;
+    case Directions::Right:
+    dirL = dirR = 0;
     break;
   }
 
-  speedl = constrain(speedl, -255, 255);
-  speedr = constrain(speedr, -255, 255);
+  speedl = constrain(speedl, 0, 255);
+  speedr = constrain(speedr, 0, 255);
   
   if (abs(speedl) < MOTOR_PWM_DEAD && abs(speedr) < MOTOR_PWM_DEAD) {
       speedl = 0;
       speedr = 0;
   }
 
+  if (direction == -1){
+    speedl = speedr = 0;
+  }
+
   //print speeds for debugging
-  #if DEBUG
+  #ifdef DEBUG
   Serial.print(speedl);
   Serial.print(" : ");
-  Serial.println(speedr);
+  Serial.print(speedr);
+  Serial.print(" : ");
+  Serial.print(dirL);
+  Serial.print(" : ");
+  Serial.println(dirR);
   #endif //DEBUG
 
   digitalWrite(PIN_DIRECTION_LEFT, dirL);
