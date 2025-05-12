@@ -5,13 +5,15 @@
 #include "input-handler.h"
 #include "ir-emitter.h"
 #include "lcd-screen.h"
+#include "accelerometer.h"
 
-#define WIFI_SSID ""
-#define WIFI_PASSWORD ""
+#define WIFI_SSID "Noah's Galaxy S22 Ultra"
+#define WIFI_PASSWORD "hejhejhej"
 
 #define UDP_PORT 11000
 
 #define BOOL_TO_STR(x) x ? F("1") : F("0")
+#define printX(x) x ? F(accelerometer::returnAccX)
 // #define DEBUG
 
 void setup() {
@@ -20,7 +22,7 @@ void setup() {
 
     // Initialize wifi and set up udp socket
     net::init(WIFI_SSID, WIFI_PASSWORD, UDP_PORT);
-
+    accelerometer::initial();
     lcd::init_display();
 }
 
@@ -39,6 +41,8 @@ void loop() {
     lcd::write_label_screen(F("Left:"), BOOL_TO_STR(input_state.left));
     lcd::write_label_screen(F("Right:"), BOOL_TO_STR(input_state.right));
     #endif // DEBUG    
+
+    accelerometer::printAccVal();
 
     if (input_state.forward) {
         ir_emitter::emit_forward();
