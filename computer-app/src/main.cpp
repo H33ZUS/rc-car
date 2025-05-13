@@ -95,10 +95,10 @@ int main(int argc, char** argv) {
 
             ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
 
-            network::draw_network_connection();
+            ui::draw_network_connection();
 
             ImGui::Separator();
-            
+
             ImGui::Text("Speed Mode:");
             ImGui::RadioButton("Slow", &speed_mode, 0);
             ImGui::SameLine();
@@ -109,7 +109,7 @@ int main(int argc, char** argv) {
 
             ImGui::Separator();
 
-            arrows::draw_arrows(input_state, arrow_images);
+            ui::draw_arrows(input_state, arrow_images);
 
             UltrasonicSensorData sensor_data = data_bridge::retreive::ultrasonic_data();
             ImGui::Text("Left: %d cm, Right: %d cm, Straight %d cm", sensor_data.left, sensor_data.right, sensor_data.straight);

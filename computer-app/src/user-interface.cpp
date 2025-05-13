@@ -5,7 +5,7 @@
 #include "networking.h"
 #include "color.h"
 
-namespace arrows {
+namespace ui {
 
     void draw_arrows(input_handler::InputState input_state, ArrowImages arrow_images) {
 
@@ -40,9 +40,7 @@ namespace arrows {
             ImGui::Image((ImTextureID)arrow_images.arrow_right_pressed.texture, ImVec2((float)arrow_images.arrow_right_pressed.image_width / 2.0f, (float)arrow_images.arrow_right_pressed.image_height / 2.0f));
         }
     }
-}
 
-namespace network {
     void draw_network_connection() {
         ImGui::Text("Network status: ");
 
