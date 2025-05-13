@@ -127,7 +127,8 @@ namespace net {
 
     namespace latency {
         static uint8_t packet_counter = 0;
-        void handle_header(PacketHeader* header) {
+
+        void handle_header(PacketHeader* packet_header) {
             // How many packets should pass between echoing back the header
             static const int echo_spacing = 10;
             packet_counter++;
@@ -198,6 +199,9 @@ namespace net {
                     }
 
                     if (read_bytes > 0) {
+                        // Echoes back packet header to client if criteria are met
+                        latency::handle_header(packet_header);
+
                         input::process_input_data(packet->input_data);
                     } else {
                         Serial.printf("Failed to read input header. Discarding.\n");
