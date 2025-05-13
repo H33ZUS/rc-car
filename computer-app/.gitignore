@@ -6,3 +6,6 @@ build/
 
 # Automatically created by imgui when exe is ran
 imgui.ini
+
+# Automatically created by vscode
+.vscode/
