@@ -49,13 +49,13 @@ void loop() {
     #endif // DEBUG    
 
     // When did we send the last time
-    static unsigned long last_send = 0;
+    static unsigned long last_ir_send = 0;
     // ms between ir emits
     static const unsigned long ir_send_spacing = 12;
 
     // Delay so the receiver can decode reliably
     // Sending back-to-back leads to invalid decoding, receiver can't keep up
-    if ((millis() - last_send) > ir_send_spacing) {
+    if ((millis() - last_ir_send) > ir_send_spacing) {
         uint16_t data = 0;
         if (input_state.forward) data |= IR_FLAG_FORWARD;
         if (input_state.backward) data |= IR_FLAG_DOWN;
@@ -64,7 +64,7 @@ void loop() {
 
         if (data) {
             ir_emitter::emit_car_signal(data);
-            last_send = millis();
+            last_ir_send = millis();
         }
     }
    
