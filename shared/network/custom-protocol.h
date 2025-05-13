@@ -14,6 +14,7 @@ typedef enum _DataType {
 
 typedef struct _PacketHeader {
     uint8_t type;
+    uint32_t timestamp;
 } PacketHeader;
 
 typedef struct _InputData {
