@@ -58,6 +58,10 @@ namespace net {
         bool should_retransmit_input();
     }
 
+    namespace latency {
+        int get_avg_input_latency();
+    }
+
     namespace packet_handling {
         std::expected<void, Error> process_packets(SOCKET socket);
     }

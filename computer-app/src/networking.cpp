@@ -263,6 +263,19 @@ namespace net {
         }
     }
 
+    namespace latency {
+        static uint64_t total_packets = 0;
+        static uint64_t total_time = 0;
+
+        int get_avg_input_latency() {
+            if (total_packets && total_time) {
+                return (total_time / total_packets);
+            } else {
+                return 0;
+            }
+        }
+    }
+
     namespace packet_handling {
         std::expected<bool, Error> has_pending_data(SOCKET socket, int timeout) {
             pollfd pfd;
@@ -330,6 +343,12 @@ namespace net {
                             internal::is_authenticated = true;
                         }
 
+                        break;
+                    }
+                    case DataType::TimestampSync: {
+                        // Roundtrip latency, half it to get the one way latency
+                        latency::total_time += (timer::now_ms() - packet_header->timestamp) / 2;
+                        latency::total_packets += 1;
                         break;
                     }
                     default:

@@ -10,6 +10,7 @@
 typedef enum _DataType {
     Input = 0,
     Authentication = 1,
+    TimestampSync = 2,
 } DataType;
 
 typedef struct _PacketHeader {
