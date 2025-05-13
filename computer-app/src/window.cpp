@@ -97,7 +97,16 @@ namespace window {
             // io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable Gamepad Controls
 
             io.Fonts->Clear(); // Clear any default fonts loaded
+
             const char* font_path = "fonts/tahoma.ttf";
+            FILE* font_file = fopen(font_path, "rb");
+            if (font_file) {
+                fclose(font_file);
+                FontBase = io.Fonts->AddFontFromFileTTF(font_path, 28.0f);
+            } else {
+                fprintf(stderr, "Error: Font file not found: %s\n", font_path);
+                FontBase = io.Fonts->AddFontDefault();
+            }
 
             FontBase = io.Fonts->AddFontFromFileTTF(font_path, 28.0f);
 
@@ -163,8 +172,7 @@ namespace window {
     void handle_events(input_handler::log_key_event_t log_callback) {
         SDL_Event event;
         static int counter = 0;
-        while (SDL_PollEvent(&event))
-        {
+        while (SDL_PollEvent(&event)) {
           static int last_send = 0;
 
             if (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) {
