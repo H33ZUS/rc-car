@@ -32,10 +32,6 @@ namespace init {
             return 1;
         }
 
-        //if (!ret || !socket || !auth_result || !callback_ret) {
-        //    return 1;
-        //}
-
         return 0;
     }
 }

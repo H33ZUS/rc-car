@@ -8,7 +8,7 @@
 #include <print>
 
 namespace ui {
-
+    // draws image on the imgui screen
     void draw_arrows(input_handler::InputState input_state, ArrowImages arrow_images) {
 
         ImGui::NewLine();
@@ -43,6 +43,7 @@ namespace ui {
         }
     }
 
+    // displays network status
     void draw_network_connection() {
         ImGui::Text("Network status: ");
 
@@ -58,6 +59,7 @@ namespace ui {
         }
     }
 
+    // displays speed mode buttons
     void draw_speed_mode_buttons(int* speed_mode) {
         ImGui::Text("Speed Mode:");
         ImGui::RadioButton("Slow", speed_mode, 0);
