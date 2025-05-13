@@ -2,7 +2,8 @@
 #include "input-handler.h"
 #include "window.h"
 #include "image-loader.h"
-
+#include "networking.h"
+#include "color.h"
 
 namespace arrows {
 
@@ -38,5 +39,23 @@ namespace arrows {
         } else {
             ImGui::Image((ImTextureID)arrow_images.arrow_right_pressed.texture, ImVec2((float)arrow_images.arrow_right_pressed.image_width / 2.0f, (float)arrow_images.arrow_right_pressed.image_height / 2.0f));
         }
+    }
+}
+
+namespace network {
+    void draw_network_connection() {
+        ImGui::Text("Network status: ");
+
+        ImGui::SameLine();
+            if (net::auth::is_authenticated()) {
+                ImGui::PushStyleColor(ImGuiCol_Text, color::green);
+                ImGui::Text("Connected");
+                ImGui::PopStyleColor();
+            }
+            else {
+                ImGui::PushStyleColor(ImGuiCol_Text, color::red);
+                ImGui::Text("Unconnected");
+                ImGui::PopStyleColor();
+            }
     }
 }

@@ -95,21 +95,10 @@ int main(int argc, char** argv) {
 
             ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
 
-            ImGui::Text("Network status: ");
-
-            ImGui::SameLine();
-            if (net::auth::is_authenticated()) {
-                ImGui::PushStyleColor(ImGuiCol_Text, color::green);
-                ImGui::Text("Connected");
-                ImGui::PopStyleColor();
-            }
-            else {
-                ImGui::PushStyleColor(ImGuiCol_Text, color::red);
-                ImGui::Text("Unconnected");
-                ImGui::PopStyleColor();
-            }
+            network::draw_network_connection();
 
             ImGui::Separator();
+            
             ImGui::Text("Speed Mode:");
             ImGui::RadioButton("Slow", &speed_mode, 0);
             ImGui::SameLine();
