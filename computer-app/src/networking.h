@@ -1,3 +1,6 @@
+#ifndef NETWORKING_H
+#define NETWORKING_H
+
 #include <network/custom-protocol.h>
 #include "input-handler.h"
 
@@ -66,3 +69,5 @@ namespace net {
         std::expected<void, Error> process_packets(SOCKET socket);
     }
 }
+
+#endif // NETWORKING_H

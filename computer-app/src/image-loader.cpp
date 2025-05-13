@@ -72,14 +72,14 @@ namespace arrows {
 
     ArrowImages load_arrow_images() {
 
-        window::SDL::Image arrow_right = window::SDL::load_texture("../../images/arrow_right.png");
-        window::SDL::Image arrow_right_pressed = window::SDL::load_texture("../../images/arrow_right_blue.png");
-        window::SDL::Image arrow_left = window::SDL::load_texture("../../images/arrow_left.png");
-        window::SDL::Image arrow_left_pressed = window::SDL::load_texture("../../images/arrow_left_blue.png");
-        window::SDL::Image arrow_up = window::SDL::load_texture("../../images/arrow.png");
-        window::SDL::Image arrow_up_pressed = window::SDL::load_texture("../../images/arrow_straight_blue.png");
-        window::SDL::Image arrow_down = window::SDL::load_texture("../../images/arrow_down.png");
-        window::SDL::Image arrow_down_pressed = window::SDL::load_texture("../../images/arrow_down_blue.png");
+        window::SDL::Image arrow_right = window::SDL::load_texture("images/arrow_right.png");
+        window::SDL::Image arrow_right_pressed = window::SDL::load_texture("images/arrow_right_blue.png");
+        window::SDL::Image arrow_left = window::SDL::load_texture("images/arrow_left.png");
+        window::SDL::Image arrow_left_pressed = window::SDL::load_texture("images/arrow_left_blue.png");
+        window::SDL::Image arrow_up = window::SDL::load_texture("images/arrow.png");
+        window::SDL::Image arrow_up_pressed = window::SDL::load_texture("images/arrow_straight_blue.png");
+        window::SDL::Image arrow_down = window::SDL::load_texture("images/arrow_down.png");
+        window::SDL::Image arrow_down_pressed = window::SDL::load_texture("images/arrow_down_blue.png");
 
         ArrowImages arrow_images;
 
