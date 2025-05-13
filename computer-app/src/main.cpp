@@ -1,14 +1,9 @@
-#include "network/custom-protocol.h"
 #include "window.h"
-#include "networking.h"
-#include "input-handler.h"
 #include "timer.h"
 #include "user-interface.h"
-#include "image-loader.h"
 #include "data-bridge.h"
 #include "network-initialization.h"
 
-#include "color.h"
 #include "imgui.h"
 #include <cstdlib>
 #include <print>
@@ -87,8 +82,7 @@ int main(int argc, char** argv) {
         // Here the actual frame starts
         window::rendering::begin_frame();
 
-        if (p_open) 
-        {
+        if (p_open) {
             ImGui::SetNextWindowSize(ImVec2(1920, 1080), ImGuiCond_FirstUseEver);
 
             ImGui::Begin("CAR-E PC", &p_open, ImGuiWindowFlags_NoCollapse);
@@ -118,8 +112,7 @@ int main(int argc, char** argv) {
             ImGui::End();
         }
 
-        if (!p_open) 
-        {
+        if (!p_open) {
             window::set_done(true);
         }
 

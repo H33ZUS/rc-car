@@ -154,8 +154,7 @@ namespace window {
     void handle_events(input_handler::log_key_event_t log_callback) {
         SDL_Event event;
         static int counter = 0;
-        while (SDL_PollEvent(&event))
-        {
+        while (SDL_PollEvent(&event)) {
           static int last_send = 0;
 
             if (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) {
