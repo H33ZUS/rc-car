@@ -1,9 +1,11 @@
 #include "Arduino.h"
 #include "rpcWiFi.h"
+#include "variant.h"
+
+#include "ir-emitter.h"
 
 #include "networking.h"
 #include "input-handler.h"
-#include "ir-emitter.h"
 #include "lcd-screen.h"
 
 #define WIFI_SSID ""
@@ -22,6 +24,7 @@ void setup() {
     net::init(WIFI_SSID, WIFI_PASSWORD, UDP_PORT);
 
     lcd::init_display();
+    ir_emitter::init_ir(WIO_IR);
 }
 
 void loop() {
@@ -40,17 +43,24 @@ void loop() {
     lcd::write_label_screen(F("Right:"), BOOL_TO_STR(input_state.right));
     #endif // DEBUG    
 
-    if (input_state.forward) {
-        ir_emitter::emit_forward();
-    }
-    if (input_state.backward) {
-        ir_emitter::emit_backward();
-    }
-    if (input_state.left) {
-        ir_emitter::emit_left();
-    }
-    if (input_state.right) {
-        ir_emitter::emit_right();
+    // When did we send the last time
+    static unsigned long last_send = 0;
+    // ms between ir emits
+    static const unsigned long ir_send_spacing = 12;
+
+    // Delay so the receiver can decode reliably
+    // Sending back-to-back leads to invalid decoding, receiver can't keep up
+    if ((millis() - last_send) > ir_send_spacing) {
+        uint16_t data = 0;
+        if (input_state.forward) data |= IR_FLAG_FORWARD;
+        if (input_state.backward) data |= IR_FLAG_DOWN;
+        if (input_state.left) data |= IR_FLAG_LEFT;
+        if (input_state.right) data |= IR_FLAG_RIGHT;
+
+        if (data) {
+            ir_emitter::emit_car_signal(data);
+            last_send = millis();
+        }
     }
    
 

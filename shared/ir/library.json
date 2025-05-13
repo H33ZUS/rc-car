@@ -1,0 +1,10 @@
+{
+  "name": "IRLibDEC",
+  "version": "1.0.0",
+  "description": "An IR library that utilizes a modified NEC protocol to achieve low latency data transfers",
+  "dependencies": {
+    "https://github.com/Seeed-Studio/Seeed_Arduino_IR": "1.0.2"
+  },
+  "frameworks": "arduino",
+  "platforms": "*"  
+}

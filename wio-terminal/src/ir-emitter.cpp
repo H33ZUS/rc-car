@@ -1,38 +1,24 @@
-#include "ir-emitter.h"
-#include "IRLibProtocols.h"
+#include "Arduino.h"
 
-#include <IRLibSendBase.h>
-#include <IRLib_P01_NEC.h>
-#include <IRLibCombo.h>
-
-#define IR_PROTOCOL (uint8_t)(NEC)
-#define IR_FORWARD  (uint32_t)(0xFF02FD)
-#define IR_BACKWARD (uint32_t)(0xFF9867)
-#define IR_LEFT     (uint32_t)(0xFFE01F)
-#define IR_RIGHT    (uint32_t)(0xFF906F)
+#include "ir-interface.h"
 
 namespace ir_emitter {
     namespace internal {
-        IRsend sender;
-
-        void emit_car_signal(uint32_t direction_data) {
-            internal::sender.send(IR_PROTOCOL, direction_data);
-        }
+        uint16_t last_emit = 0;
     }
-  
-  void emit_forward() {
-      internal::emit_car_signal(IR_FORWARD);
-  }
 
-  void emit_backward() {
-      internal::emit_car_signal(IR_BACKWARD);
-  }
+    void init_ir(int out_pin) {
+        ir_protocol::init_out_pin(out_pin);
+    }
 
-  void emit_left() {
-      internal::emit_car_signal(IR_LEFT);
-  }
-
-  void emit_right() {
-      internal::emit_car_signal(IR_RIGHT);
-  }
+    void emit_car_signal(uint16_t direction_data) {
+        // Repeat sends are faster, if we are sending the same data, repeat
+        if (internal::last_emit == direction_data) {
+            ir_protocol::send_data(DEC_REPEAT_CODE);
+        }
+        else {
+            ir_protocol::send_data(direction_data);
+        }
+        internal::last_emit = direction_data;
+    }
 }

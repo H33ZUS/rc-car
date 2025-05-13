@@ -1,7 +1,6 @@
-
-#include <IRremote.h>
-
 #include "Arduino.h"
+
+#include "ir-interface.h"
 
 #define PIN_SERVO			2
 
@@ -34,7 +33,6 @@
 
 int currentMode = MEDIUM_MODE;
 
-
 void pinsSetup();
 void motorRun(int speedl, int speedr);
 void setMode(int mode);
@@ -42,57 +40,51 @@ void resetCarAction();
 
 
 //define key, the code can not be changed.
-#define IR_REMOTE_KEYCODE_UP      0xFF02FD
-#define IR_REMOTE_KEYCODE_DOWN    0xFF9867
-#define IR_REMOTE_KEYCODE_LEFT    0xFFE01F
-#define IR_REMOTE_KEYCODE_RIGHT   0xFF906F
-#define IR_REMOTE_KEYCODE_MODE    0xFFA857
-
 #define IR_UPDATE_TIMEOUT     120
 #define IR_CAR_SPEED          180
 
-IRrecv irrecv(PIN_IRREMOTE_RECV);
-decode_results results;
 u32 currentKeyCode, lastKeyCode;
 bool isStopFromIR = false;
 u32 lastIRUpdateTime = 0;
 
 void setup() {
-  irrecv.enableIRIn(); // Start the receiver
+  ir_protocol::init_recv_pin(PIN_IRREMOTE_RECV);
   pinsSetup(); // Initialize pins
 }
 
 void loop() {
-  if (irrecv.decode(&results)) {
+  uint16_t data = 0;
+  if (ir_protocol::decode_data(&data)) {
     isStopFromIR = false;
-    currentKeyCode = results.value;
-    if (currentKeyCode != 0xFFFFFFFF) {
+    currentKeyCode = data;
+
+    // Repeat codes are just a shorthand for prev signal
+    if (currentKeyCode != DEC_REPEAT_CODE) {
       lastKeyCode = currentKeyCode;
     }
-    switch (lastKeyCode) {
-      case IR_REMOTE_KEYCODE_UP:
-        motorRun(1, 1); //move forward
-        break;
-      case IR_REMOTE_KEYCODE_DOWN:
-        motorRun(-1,-1); //move back
-        break;
-      case IR_REMOTE_KEYCODE_LEFT:
-        motorRun(-1, 1);  //turn left
-        break;
-      case IR_REMOTE_KEYCODE_RIGHT:
-        motorRun(1, -1);  //turn right
-        break;
-      case IR_REMOTE_KEYCODE_MODE: //switch mode
-        if (currentMode == SLOW_MODE){
-            setMode(MEDIUM_MODE);
-        } else if ( currentMode == MEDIUM_MODE){
-          setMode(FAST_MODE);
-        } else {
-          setMode(SLOW_MODE);
-        }  
-        break;
+
+    // If the mode bit is set then we are just adjusting speed mode
+    if (lastKeyCode & IR_FLAG_MODE) {
+      if (lastKeyCode & IR_FLAG_SLOW) {
+        setMode(SLOW_MODE);
+      } else if (lastKeyCode & IR_FLAG_MEDIUM) {
+        setMode(MEDIUM_MODE);
+      } else if (lastKeyCode & IR_FLAG_FAST) {
+        setMode(FAST_MODE);
+      }
+    } else {
+      if (lastKeyCode & IR_FLAG_FORWARD) {
+        motorRun(1,1);
+      } else if (lastKeyCode & IR_FLAG_DOWN) {
+        motorRun(-1,-1);
+      } else if (lastKeyCode & IR_FLAG_LEFT) {
+        motorRun(-1, 1);
+      } else if (lastKeyCode & IR_FLAG_RIGHT) {
+        motorRun(1, -1);
+      }
     }
-    irrecv.resume(); // receive the next value
+
+    ir_protocol::resume_recv(); // Receive the next value
     lastIRUpdateTime = millis(); //write down current time
   }
   else {
