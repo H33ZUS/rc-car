@@ -1,7 +1,11 @@
+#include "network/custom-protocol.h"
 #include "window.h"
 #include "networking.h"
 #include "input-handler.h"
 #include "timer.h"
+#include "user-interface.h"
+#include "image-loader.h"
+#include "data-bridge.h"
 
 #include "color.h"
 #include "imgui.h"
@@ -28,6 +32,8 @@ int main(int argc, char** argv) {
 
     // Our state
     int counter = 0;
+    bool p_open = true;
+    int speed_mode = 1;
 
     // init network
     auto ret = net::initialize_winsock();
@@ -57,10 +63,12 @@ int main(int argc, char** argv) {
         return 1;
     }
 
+    ArrowImages arrow_images = arrows::load_arrow_images();
+
     // Main loop
     while (!window::is_done()) {
         // Handle all window events
-        window::handle_events();
+        window::handle_events(&input_handler::add_entry);
 
         if(net::user_input::should_retransmit_input()) {
             net::user_input::send_input_state(input_handler::get_input_state());
@@ -91,11 +99,16 @@ int main(int argc, char** argv) {
             continue;
         }
 
+        input_handler::InputState input_state = input_handler::get_input_state();
+        
         // Here the actual frame starts
         window::rendering::begin_frame();
 
+        if (p_open) 
         {
-            ImGui::Begin("Hello, world!", NULL, ImGuiWindowFlags_NoCollapse);
+            ImGui::SetNextWindowSize(ImVec2(1920, 1080), ImGuiCond_FirstUseEver);
+
+            ImGui::Begin("CAR-E PC", &p_open, ImGuiWindowFlags_NoCollapse);
             if (ImGui::Button("Button"))
                 counter++;
 
@@ -118,7 +131,36 @@ int main(int argc, char** argv) {
                 ImGui::Text("Unconnected");
                 ImGui::PopStyleColor();
             }
+
+            ImGui::Separator();
+            ImGui::Text("Speed Mode:");
+            ImGui::RadioButton("Slow", &speed_mode, 0);
+            ImGui::SameLine();
+            ImGui::RadioButton("Medium", &speed_mode, 1);
+            ImGui::SameLine();
+            ImGui::RadioButton("Fast", &speed_mode, 2);
+            ImGui::Text(std::format("Current Speed Mode Value: {}", speed_mode).c_str());
+
+            ImGui::Separator();
+
+            arrows::draw_arrows(input_state, arrow_images);
+
+            UltrasonicSensorData sensor_data = data_bridge::retreive::ultrasonic_data();
+            ImGui::Text("Left: %d cm, Right: %d cm, Straight %d cm", sensor_data.left, sensor_data.right, sensor_data.straight);
+            if (sensor_data.left < 10 || sensor_data.right < 10 || sensor_data.straight < 10) {
+                ImGui::OpenPopup("Object detected");
+            
+                if (ImGui::BeginPopupModal("Object detected", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+                    ImGui::Text("Danger, you are close to something!");
+                    ImGui::EndPopup();
+                }
+            }
             ImGui::End();
+        }
+
+        if (!p_open) 
+        {
+            window::set_done(true);
         }
 
         // Renders the frame

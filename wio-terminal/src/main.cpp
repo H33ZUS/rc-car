@@ -7,6 +7,8 @@
 #include "networking.h"
 #include "input-handler.h"
 #include "lcd-screen.h"
+#include "ultrasonic-sensor.h"
+#include "pins.h"
 
 #define WIFI_SSID ""
 #define WIFI_PASSWORD ""
@@ -25,6 +27,9 @@ void setup() {
 
     lcd::init_display();
     ir_emitter::init_ir(WIO_IR);
+
+    pinMode(pin::hc_sr04_trig, OUTPUT);
+    pinMode(pin::hc_sr04_echo, INPUT);
 }
 
 void loop() {
@@ -63,7 +68,11 @@ void loop() {
         }
     }
    
-
+    static int last_send = millis();
+    if (millis()-last_send > 100){
+        last_send = millis();
+        ultrasonic::send_distance();
+    }
     lcd::reset_drawing_offsets();
     yield();
 }

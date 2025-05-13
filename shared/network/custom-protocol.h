@@ -10,7 +10,8 @@
 typedef enum _DataType {
     Input = 0,
     Authentication = 1,
-    TimestampSync = 2,
+    UltrasonicSensor = 2,
+    TimestampSync = 3,
 } DataType;
 
 typedef struct _PacketHeader {
@@ -29,6 +30,12 @@ struct AuthHeader {
   uint64_t key;
 };
 
+struct UltrasonicSensorData {
+  uint32_t straight;
+  uint32_t left;
+  uint32_t right;
+};
+
 // Important to make sure we have no padding
 #pragma pack(push, 1)
 struct AuthPacket {
@@ -40,14 +47,23 @@ struct InputPacket {
   PacketHeader packet_header;
   InputData input_data;
 };
+
+struct UltrasonicPacket {
+  PacketHeader packet_header;
+  UltrasonicSensorData sensor_data;
+};
 #pragma pack(pop)
 
 namespace custom_prot {
   AuthPacket construct_auth_packet(AuthHeader auth_header);
   InputPacket construct_input_packet(InputData input_data);
+  UltrasonicPacket construct_ultrasonic_packet(UltrasonicSensorData sensor_data);
 
   AuthHeader auth_to_host_order(AuthHeader auth_header);
   AuthHeader auth_to_net_order(AuthHeader auth_header);
+
+  UltrasonicSensorData ultrasonic_to_host_order(UltrasonicSensorData sensor_data);
+  UltrasonicSensorData ultrasonic_to_net_order(UltrasonicSensorData sensor_data);
 }
 
 #endif

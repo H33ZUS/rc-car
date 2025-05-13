@@ -1,6 +1,7 @@
 #include "networking.h"
 #include "input-handler.h"
 #include "timer.h"
+#include "data-bridge.h"
 
 #include <cstring>
 #include <print>
@@ -348,6 +349,16 @@ namespace net {
                         // Roundtrip latency, half it to get the one way latency
                         latency::total_time += (timer::now_ms() - packet_header->timestamp) / 2;
                         latency::total_packets += 1;
+                        break;
+                    }
+                    case DataType::UltrasonicSensor: {
+                        UltrasonicPacket *packet = (UltrasonicPacket*)(buffer);
+                        if (packet_bytes < sizeof(UltrasonicPacket)) {
+                            std::println("Remaining bytes are smaller than auth packet {}/{}", packet_bytes, sizeof(UltrasonicPacket));
+                            return std::unexpected(Error::PartialRead);
+                        }
+                        UltrasonicSensorData data = custom_prot::ultrasonic_to_host_order(packet->sensor_data);
+                        data_bridge::receive::ultrasonic_data(data);
                         break;
                     }
                     default:
