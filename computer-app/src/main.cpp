@@ -33,13 +33,14 @@ int main(int argc, char** argv) {
 
     // init network
     // check for network errors
-    int net_init = init::init_network(ip, port);
-    if (net_init == 1) {
+    auto init_result  = init::init_network(ip, port);
+    if (!init_result) {
+        std::println("Failed to init network.\nErr: {}", init_result.error());
         return 1;
     }
-    auto socket = get_socket(ip, port);
-    auto ret = get_ret();
 
+    // If all went as expected extract socket
+    SOCKET socket = init_result.value();
     // load images for arrows
     ArrowImages arrow_images = arrows::load_arrow_images();
 
@@ -66,9 +67,9 @@ int main(int argc, char** argv) {
             }
         }
 
-        auto processing_result = net::packet_handling::process_packets(socket.value());
+        auto processing_result = net::packet_handling::process_packets(socket);
         if (!processing_result) {
-            std::println("Failed to process packet. Err: {}", net::error::to_string(ret.error()));
+            std::println("Failed to process packet. Err: {}", net::error::to_string(processing_result.error()));
         }
 
         // If the window is minimized we don't want to render at the normal framerate
