@@ -18,8 +18,6 @@ namespace net {
         IPAddress client_ip = INADDR_NONE;
         uint16_t client_port = 0;
 
-        unsigned long last_heartbeat_time = 0;
-        bool client_connected = false;
 
         void discard_bytes(size_t num_bytes) {
             while (num_bytes > 0) {
@@ -136,13 +134,31 @@ namespace net {
         return status != 0;
     }
 
-    void net::update_connection_status(){
-        if (internal::client_connected && (millis() - internal::last_heartbeat_time > 1000)){
-            Serial.println("Client heartbeat timed out, disconnecting...")
-            internal::client_connected = false;
-            }
-        }
+    static bool client_connected = false;
+    unsigned long last_heartbeat_time = 0;
+
+    bool is_client_connected(){
+        return client_connected;
     }
+
+    void update_connection_status(){
+        static unsigned long last_heartbeat_check = 0;
+        const unsigned long timeout = 1000;
+
+        unsigned long now = millis();
+
+        if (now - last_heartbeat_check > timeout){
+            if (client_connected){
+                Serial.println("No heartbeat recieved in 1 second - client disconnected");
+            }
+
+            client_connected = false;
+        }else {
+            client_connected = true;
+        }
+        }
+
+
 
     void process_incoming_packets() {
         int packet_size = 0; 
@@ -199,8 +215,8 @@ namespace net {
                     }
                     break;
                 case DataType::Heartbeat: {
-                    internal::last_heartbeat_time = millis();
-                    internal::client_connected = true;
+                    last_heartbeat_time = millis();
+                    client_connected = true;
                     Serial.printf("Recieved Heartbeat. \n");
                     break;
                 }

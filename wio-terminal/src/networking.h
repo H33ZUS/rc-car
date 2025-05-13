@@ -13,6 +13,8 @@ namespace net {
 
   void update_connection_status();
 
+  bool is_client_connected();
+
   namespace sensor {
     void send_data(const ultrasonic::Data& data);
   }
