@@ -92,13 +92,13 @@ void loop() {
       }
     } else {
       if (lastKeyCode & IR_FLAG_FORWARD) {
-        motorRun(1,1);
+        motorRun(Directions::Forward);
       } else if (lastKeyCode & IR_FLAG_DOWN) {
-        motorRun(-1,-1);
+        motorRun(Directions::Backward);
       } else if (lastKeyCode & IR_FLAG_LEFT) {
-        motorRun(-1, 1);
+        motorRun(Directions::Left);
       } else if (lastKeyCode & IR_FLAG_RIGHT) {
-        motorRun(1, -1);
+        motorRun(Directions::Right);
       }
     }
 
