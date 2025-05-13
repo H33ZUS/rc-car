@@ -256,9 +256,8 @@ namespace net {
         bool should_retransmit_input() {
             auto elapsed_millis = timer::duration_millis(last_send, timer::now());
 
-            // The arduino currently processes a packet every 2-3ms, Emitting IR takes 110ms -
-            // so too many packages will build up a queue
-            const int retransmit_delay = 50;
+            // From iterative testing, 10ms re-sends makes lost packets unnoticeable to the user in most cases
+            const int retransmit_delay = 10;
             return elapsed_millis > retransmit_delay;
         }
     }
