@@ -1,7 +1,6 @@
-
-#include <IRremote.h>
-
 #include "Arduino.h"
+
+#include "ir-interface.h"
 
 #define PIN_SERVO			2
 
@@ -57,77 +56,54 @@ void setMode(int mode);
 void resetCarAction();
 
 //define key, the code can not be changed.
-#define IR_REMOTE_KEYCODE_UP      0xFF02FD
-#define IR_REMOTE_KEYCODE_DOWN    0xFF9867
-#define IR_REMOTE_KEYCODE_LEFT    0xFFE01F
-#define IR_REMOTE_KEYCODE_RIGHT   0xFF906F
-#define IR_REMOTE_KEYCODE_MODE    0xFFA857
-
 #define IR_UPDATE_TIMEOUT     120
 //#define IR_CAR_SPEED          180
 
-IRrecv irrecv(PIN_IRREMOTE_RECV);
-decode_results results;
 u32 currentKeyCode, lastKeyCode;
 bool isStopFromIR = false;
 u32 lastIRUpdateTime = 0;
 
 void setup() {
+  ir_protocol::init_recv_pin(PIN_IRREMOTE_RECV);
   Serial.begin(9600);
-  irrecv.enableIRIn(); // Start the receiver
+
   pinsSetup(); // Initialize pins
 }
 
 void loop() {
-  if (irrecv.decode(&results)) {
-    //Serial.print("Decode data: ");
-    //Serial.println(results.value);
+  uint16_t data = 0;
+  if (ir_protocol::decode_data(&data)) {
     isStopFromIR = false;
-    currentKeyCode = results.value;
-    if (currentKeyCode != 0xFFFFFFFF) {
+    currentKeyCode = data;
+
+    // Repeat codes are just a shorthand for prev signal
+    if (currentKeyCode != DEC_REPEAT_CODE) {
       lastKeyCode = currentKeyCode;
     }
-    //Records the time that an input was given, where '4294967295' is the data that gets sent if
-    //an input is held in. An integer will be sent at the intitial press that corresponds to an inputted direction
-    //that is different from the '4294967295'.
-    if (currentKeyCode != 4294967295) {
-      pressTime = millis();
-      Serial.print("Time: ");
-      Serial.println(pressTime);
+
+    // If the mode bit is set then we are just adjusting speed mode
+    if (lastKeyCode & IR_FLAG_MODE) {
+      if (lastKeyCode & IR_FLAG_SLOW) {
+        setMode(SLOW_MODE);
+      } else if (lastKeyCode & IR_FLAG_MEDIUM) {
+        setMode(MEDIUM_MODE);
+      } else if (lastKeyCode & IR_FLAG_FAST) {
+        setMode(FAST_MODE);
+      }
+    } else {
+      if (lastKeyCode & IR_FLAG_FORWARD) {
+        motorRun(Directions::Forward);
+      } else if (lastKeyCode & IR_FLAG_DOWN) {
+        motorRun(Directions::Backward);
+      } else if (lastKeyCode & IR_FLAG_LEFT) {
+        motorRun(Directions::Left);
+      } else if (lastKeyCode & IR_FLAG_RIGHT) {
+        motorRun(Directions::Right);
+      }
     }
 
-    switch (lastKeyCode) {
-      case IR_REMOTE_KEYCODE_UP:
-        motorRun(Directions::Forward); //move forward
-        break;
+    ir_protocol::resume_recv(); // Receive the next value
 
-      case IR_REMOTE_KEYCODE_DOWN:
-        motorRun(Directions::Backward); //move back
-        break;
-
-      case IR_REMOTE_KEYCODE_LEFT:
-        motorRun(Directions::Left); //move left
-        break;
-
-      case IR_REMOTE_KEYCODE_RIGHT:
-        motorRun(Directions::Right);  //turn right
-        break;
-
-      case IR_REMOTE_KEYCODE_MODE: //switch mode
-        if (currentMode == SLOW_MODE){
-            Serial.println("Mode: Medium.");
-          setMode(MEDIUM_MODE);
-        } else if ( currentMode == MEDIUM_MODE){
-          Serial.println("Mode: Fast.");
-          setMode(FAST_MODE);
-        } else {
-          Serial.println("Mode: Slow.");
-          setMode(SLOW_MODE);
-        }  
-        break;
-    }
-
-    irrecv.resume(); // receive the next value
     lastIRUpdateTime = millis(); //write down current time
   }
   else {

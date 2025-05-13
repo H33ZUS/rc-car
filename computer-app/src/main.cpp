@@ -92,6 +92,7 @@ int main(int argc, char** argv) {
             ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
 
             ui::draw_network_connection();
+            ImGui::Text("Avg input latency: %d ms", net::latency::get_avg_input_latency());
 
             ImGui::Separator();
 

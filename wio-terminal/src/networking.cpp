@@ -124,6 +124,24 @@ namespace net {
             input_handler::process_input_data(input_data);
         }
     }
+
+    namespace latency {
+        static uint8_t packet_counter = 0;
+
+        void handle_header(PacketHeader* packet_header) {
+            // How many packets should pass between echoing back the header
+            static const int echo_spacing = 10;
+            packet_counter++;
+            // Echo back the packet header to the client with a modified type
+            // Leave timestamp untouched as we pass the client roundtrip time
+            if (packet_counter == echo_spacing) {
+                // Reset counter (avoid overflow)
+                packet_counter = 0;
+                packet_header->type = TimestampSync;
+                net::internal::send_data(packet_header, sizeof(PacketHeader), internal::client_ip, internal::client_port);
+            }
+        }
+    }
     
     bool init(const char *ssid, const char *password, int listen_port) {
         net::wifi::connect_to_ssid(ssid, password);
@@ -181,6 +199,9 @@ namespace net {
                     }
 
                     if (read_bytes > 0) {
+                        // Echoes back packet header to client if criteria are met
+                        latency::handle_header(packet_header);
+
                         input::process_input_data(packet->input_data);
                     } else {
                         Serial.printf("Failed to read input header. Discarding.\n");
