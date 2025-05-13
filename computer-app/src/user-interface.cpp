@@ -5,6 +5,8 @@
 #include "networking.h"
 #include "color.h"
 
+#include <print>
+
 namespace ui {
 
     void draw_arrows(input_handler::InputState input_state, ArrowImages arrow_images) {
@@ -45,15 +47,24 @@ namespace ui {
         ImGui::Text("Network status: ");
 
         ImGui::SameLine();
-            if (net::auth::is_authenticated()) {
-                ImGui::PushStyleColor(ImGuiCol_Text, color::green);
-                ImGui::Text("Connected");
-                ImGui::PopStyleColor();
-            }
-            else {
-                ImGui::PushStyleColor(ImGuiCol_Text, color::red);
-                ImGui::Text("Unconnected");
-                ImGui::PopStyleColor();
-            }
+        if (net::auth::is_authenticated()) {
+            ImGui::PushStyleColor(ImGuiCol_Text, color::green);
+            ImGui::Text("Connected");
+            ImGui::PopStyleColor();
+        } else {
+            ImGui::PushStyleColor(ImGuiCol_Text, color::red);
+            ImGui::Text("Unconnected");
+            ImGui::PopStyleColor();
+        }
+    }
+
+    void draw_speed_mode_buttons(int* speed_mode) {
+        ImGui::Text("Speed Mode:");
+        ImGui::RadioButton("Slow", speed_mode, 0);
+        ImGui::SameLine();
+        ImGui::RadioButton("Medium", speed_mode, 1);
+        ImGui::SameLine();
+        ImGui::RadioButton("Fast", speed_mode, 2);
+        ImGui::Text(std::format("Current Speed Mode Value: {}", *speed_mode).c_str());
     }
 }
