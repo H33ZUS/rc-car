@@ -68,11 +68,7 @@ namespace custom_prot {
   UltrasonicSensorData ultrasonic_to_host_order(UltrasonicSensorData sensor_data);
   UltrasonicSensorData ultrasonic_to_net_order(UltrasonicSensorData sensor_data);
 
-  HeartbeatPacket construct_heartbeat_packet(){
-    HeartbeatPacket packet;
-    packet.packet_header.type = Heartbeat;
-    return packet;
-  }
+  HeartbeatPacket construct_heartbeat_packet();
 }
 
 #endif

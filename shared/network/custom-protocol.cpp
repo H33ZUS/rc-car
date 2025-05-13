@@ -59,3 +59,9 @@ UltrasonicSensorData custom_prot::ultrasonic_to_net_order(UltrasonicSensorData s
   // This is an involution.
   return custom_prot::ultrasonic_to_host_order(sensor_data);
 }
+
+HeartbeatPacket custom_prot::construct_heartbeat_packet(){
+  HeartbeatPacket packet = {};
+  packet.packet_header.type = DataType::Heartbeat;
+  return packet;
+}
