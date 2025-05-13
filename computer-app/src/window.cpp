@@ -117,13 +117,30 @@ namespace window {
     }
 
     bool init() {
-        const int window_width = 1920;
-        const int window_height = 1080;
+        if (!SDL::init()) {
+            return false;
+        }
+
         const Uint32 window_flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN | SDL_WINDOW_BORDERLESS;
+
+        SDL_DisplayID display_id = SDL_GetPrimaryDisplay();
+        if (display_id == 0) {
+            fprintf(stderr, "Error: Could not get primary display: %s\n", SDL_GetError());
+            return false; // Cannot proceed without display info
+        }
+
+        const SDL_DisplayMode *display_mode_ptr = SDL_GetCurrentDisplayMode(display_id);
+        if (display_mode_ptr == NULL) {
+            fprintf(stderr, "Error: Could not get current display mode: %s\n", SDL_GetError());
+            return false; // Cannot proceed without display mode info
+        }
+
+        int screen_width = display_mode_ptr->w;
+        int screen_height = display_mode_ptr->h;
 
         SDL::init();
 
-        internal::window = window::SDL::create_window("A-Car controller", window_flags, window_width, window_height);
+        internal::window = window::SDL::create_window("A-Car controller", window_flags, screen_width, screen_height);
         if (!internal::window) {
             return false;
         }
