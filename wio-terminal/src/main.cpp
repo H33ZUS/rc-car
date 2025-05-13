@@ -6,7 +6,7 @@
 #include "ir-emitter.h"
 #include "lcd-screen.h"
 #include "accelerometer.h"
-#include "groveAccelerometer.h"
+#include "grove-accelerometer.h"
 #include "MMA7660.h"
 #include "ultrasonic-sensor.h"
 #include "pins.h"
@@ -26,8 +26,8 @@ void setup() {
 
     // Initialize wifi and set up udp socket
     net::init(WIFI_SSID, WIFI_PASSWORD, UDP_PORT);
-    accelerometer::initial();
-    groveAccel::initial();
+    //accelerometer::initial();
+    grove_accel::initial();
     lcd::init_display();
 
     pinMode(pin::hc_sr04_trig, OUTPUT);
@@ -48,12 +48,11 @@ void loop() {
     lcd::write_label_screen(F("Backward:"), BOOL_TO_STR(input_state.backward));
     lcd::write_label_screen(F("Left:"), BOOL_TO_STR(input_state.left));
     lcd::write_label_screen(F("Right:"), BOOL_TO_STR(input_state.right));
+    grove_accel::serial_print_accel();
     #endif // DEBUG    
 
-    //accelerometer::printAccVal();
-    //accelerometer::printAcc();
-    //accelerometer::printAccX();
-    groveAccel::printAccel();
+    //method to send acceleration data to computer app continuously
+    grove_accel::send_accel_data();
 
     if (input_state.forward) {
         ir_emitter::emit_forward();
@@ -68,11 +67,14 @@ void loop() {
         ir_emitter::emit_right();
     }
    
-    static int last_send = millis();
-    if (millis()-last_send > 100){
-        last_send = millis();
-        ultrasonic::send_distance();
-    }
+    int beforeCode = millis();
+    //static int last_send = millis();
+    //if (millis()-last_send > 100){
+    //    last_send = millis();
+    //    ultrasonic::send_distance();
+    //}
+    //int afterCode = millis();
+    //Serial.println(afterCode - beforeCode);
     lcd::reset_drawing_offsets();
     yield();
 }

@@ -71,6 +71,23 @@ namespace net {
         }
     }
 
+    namespace accelerometer {
+        void send_data(const grove_accel::Data& data) {
+            //packs the recieved data into a struct to be then sent further
+            AccelerometerData accel_data = { };
+            accel_data.x_axis = data.x_axis;
+            accel_data.y_axis = data.y_axis;
+            accel_data.z_axis = data.z_axis;
+            accel_data.x_gforce = data.x_gforce;
+            accel_data.y_gforce = data.y_gforce;
+            accel_data.z_gforce = data.z_gforce;
+
+            AccelerometerPacket net_data = custom_prot::construct_accelerometer_packet(accel_data);
+            net_data.accel_data = custom_prot::accelerometer_to_net_order(net_data.accel_data);
+            internal::send_data(&net_data, sizeof(net_data), internal::client_ip, internal::client_port);
+        }
+    }
+
     namespace wifi {
         void connect_to_ssid(const char* ssid, const char* password ) {
             // Set WiFi to station mode and disconnect from an AP if it was previously connected

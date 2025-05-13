@@ -144,6 +144,9 @@ int main(int argc, char** argv) {
 
             arrows::draw_arrows(input_state, arrow_images);
 
+            AccelerometerData accel_data = data_bridge::retreive::accelerometer_data();
+            ImGui::Text("X-gForce: %f g, Y-gForce: %f g, Z-gForce: %f g", accel_data.x_gforce, accel_data.y_gforce, accel_data.z_gforce);
+            
             UltrasonicSensorData sensor_data = data_bridge::retreive::ultrasonic_data();
             ImGui::Text("Left: %d cm, Right: %d cm, Straight %d cm", sensor_data.left, sensor_data.right, sensor_data.straight);
             if (sensor_data.left < 10 || sensor_data.right < 10 || sensor_data.straight < 10) {
