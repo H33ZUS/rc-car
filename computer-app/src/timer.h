@@ -8,6 +8,7 @@ namespace timer {
         return std::chrono::steady_clock::now();        
     }
 
+    // Gets the current time, since epoch, in milliseconds
     inline uint32_t now_ms() {
         auto epoch =  std::chrono::steady_clock::now().time_since_epoch();
         auto milliseconds =  std::chrono::duration_cast<std::chrono::milliseconds>(epoch).count();
