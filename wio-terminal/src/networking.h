@@ -11,6 +11,8 @@ namespace net {
   bool init(const char* ssid, const char* password, int listen_port);
   void process_incoming_packets();
 
+  void update_connection_status();
+
   namespace sensor {
     void send_data(const ultrasonic::Data& data);
   }

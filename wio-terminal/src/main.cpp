@@ -31,6 +31,7 @@ void setup() {
 
 void loop() {
     net::process_incoming_packets();
+    net::update_connection_status();
 
     #ifdef DEBUG
     lcd::write_label_screen(F("IP Address:"), net::wifi::get_local_ipv4().toString().c_str());
@@ -45,17 +46,21 @@ void loop() {
     lcd::write_label_screen(F("Right:"), BOOL_TO_STR(input_state.right));
     #endif // DEBUG    
 
-    if (input_state.forward) {
-        ir_emitter::emit_forward();
+    if (net::is_client_connected()){
+
+        if (input_state.forward) {
+            ir_emitter::emit_forward();
     }
-    if (input_state.backward) {
-        ir_emitter::emit_backward();
+        if (input_state.backward) {
+            ir_emitter::emit_backward();
     }
-    if (input_state.left) {
-        ir_emitter::emit_left();
+        if (input_state.left) {
+            ir_emitter::emit_left();
     }
-    if (input_state.right) {
-        ir_emitter::emit_right();
+        if (input_state.right) {
+            ir_emitter::emit_right();
+    }
+
     }
    
     static int last_send = millis();

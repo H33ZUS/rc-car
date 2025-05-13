@@ -18,6 +18,9 @@ namespace net {
         IPAddress client_ip = INADDR_NONE;
         uint16_t client_port = 0;
 
+        unsigned long last_heartbeat_time = 0;
+        bool client_connected = false;
+
         void discard_bytes(size_t num_bytes) {
             while (num_bytes > 0) {
                 int c = internal::udp.read();
@@ -133,6 +136,14 @@ namespace net {
         return status != 0;
     }
 
+    void net::update_connection_status(){
+        if (internal::client_connected && (millis() - internal::last_heartbeat_time > 1000)){
+            Serial.println("Client heartbeat timed out, disconnecting...")
+            internal::client_connected = false;
+            }
+        }
+    }
+
     void process_incoming_packets() {
         int packet_size = 0; 
 
@@ -187,6 +198,13 @@ namespace net {
                         return;
                     }
                     break;
+                case DataType::Heartbeat: {
+                    internal::last_heartbeat_time = millis();
+                    internal::client_connected = true;
+                    Serial.printf("Recieved Heartbeat. \n");
+                    break;
+                }
+
                 }
                 default:
                     Serial.printf("Received invalid packet type: %i\n", packet_header->type);
