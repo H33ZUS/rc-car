@@ -92,11 +92,6 @@ int main(int argc, char** argv) {
             ImGui::SetNextWindowSize(ImVec2(1920, 1080), ImGuiCond_FirstUseEver);
 
             ImGui::Begin("CAR-E PC", &p_open, ImGuiWindowFlags_NoCollapse);
-            if (ImGui::Button("Button"))
-                counter++;
-
-            ImGui::SameLine();
-            ImGui::Text("counter = %d", counter);
 
             ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
 
