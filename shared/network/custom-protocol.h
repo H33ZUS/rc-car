@@ -11,6 +11,7 @@ typedef enum _DataType {
     Input = 0,
     Authentication = 1,
     UltrasonicSensor = 2,
+    Heartbeat = 3,
 } DataType;
 
 typedef struct _PacketHeader {
@@ -50,6 +51,10 @@ struct UltrasonicPacket {
   PacketHeader packet_header;
   UltrasonicSensorData sensor_data;
 };
+
+struct HeartbeatPacket {
+  PacketHeader packet_header;
+};
 #pragma pack(pop)
 
 namespace custom_prot {
@@ -62,6 +67,12 @@ namespace custom_prot {
 
   UltrasonicSensorData ultrasonic_to_host_order(UltrasonicSensorData sensor_data);
   UltrasonicSensorData ultrasonic_to_net_order(UltrasonicSensorData sensor_data);
+
+  HeartbeatPacket construct_heartbeat_packet(){
+    HeartbeatPacket packet;
+    packet.packet_header.type = Heartbeat;
+    return packet;
+  }
 }
 
 #endif
