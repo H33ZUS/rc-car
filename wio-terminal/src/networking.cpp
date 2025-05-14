@@ -214,13 +214,12 @@ namespace net {
                         return;
                     }
                     break;
+                }
                 case DataType::Heartbeat: {
                     last_heartbeat_time = millis();
                     client_connected = true;
                     Serial.printf("Recieved Heartbeat. \n");
                     break;
-                }
-
                 }
                 default:
                     Serial.printf("Received invalid packet type: %i\n", packet_header->type);
