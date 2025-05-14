@@ -1,9 +1,9 @@
 #include "window.h"
-#include "networking.h"
-#include "input-handler.h"
 #include "timer.h"
+#include "user-interface.h"
+#include "data-bridge.h"
+#include "network-initialization.h"
 
-#include "color.h"
 #include "imgui.h"
 #include <cstdlib>
 #include <print>
@@ -12,7 +12,7 @@
 // Main code
 int main(int argc, char** argv) {
 
-    if (argc != 3) {
+    if (argc != 3) { // Number of arguments
         std::println("usage: carui [ip] [port]");
         return 1;
     }
@@ -28,39 +28,25 @@ int main(int argc, char** argv) {
 
     // Our state
     int counter = 0;
+    bool p_open = true;
+    int speed_mode = 1;
 
     // init network
-    auto ret = net::initialize_winsock();
-    if (!ret) {
-        std::println("Failed to setup winsock. Err: {}", net::error::to_string(ret.error()));
+    // check for network errors
+    int net_init = init::init_network(ip, port);
+    if (net_init == 1) {
         return 1;
     }
+    auto socket = get_socket(ip, port);
+    auto ret = get_ret();
 
-    auto socket = net::connect(ip.c_str(), port);
-    if (!socket) {
-        net::cleanup();
-        std::println("Failed to connect to the Wio Terminal. Err: {}", net::error::to_string(socket.error()));
-        return 1;
-    }
-
-    auto auth_result = net::auth::send_auth();
-    if (!auth_result) {
-        net::cleanup();
-        std::println("Failed to send auth request. Err: {}", net::error::to_string(auth_result.error()));
-        return 1;
-    }
-
-    auto callback_ret = net::user_input::register_key_event_callback();
-    if (!callback_ret) {
-        net::cleanup();
-        std::println("Failed to register event callback");
-        return 1;
-    }
+    // load images for arrows
+    ArrowImages arrow_images = arrows::load_arrow_images();
 
     // Main loop
     while (!window::is_done()) {
         // Handle all window events
-        window::handle_events();
+        window::handle_events(&input_handler::add_entry);
 
         if(net::user_input::should_retransmit_input()) {
             net::user_input::send_input_state(input_handler::get_input_state());
@@ -91,33 +77,49 @@ int main(int argc, char** argv) {
             continue;
         }
 
+        input_handler::InputState input_state = input_handler::get_input_state();
+        
         // Here the actual frame starts
         window::rendering::begin_frame();
 
-        {
-            ImGui::Begin("Hello, world!", NULL, ImGuiWindowFlags_NoCollapse);
-            if (ImGui::Button("Button"))
-                counter++;
+        if (p_open) {
+            ImGuiViewport* viewport = ImGui::GetMainViewport();
+            ImGui::SetNextWindowPos(viewport->WorkPos);
+            ImGui::SetNextWindowSize(viewport->WorkSize);
 
-            ImGui::SameLine();
-            ImGui::Text("counter = %d", counter);
+            ImGui::Begin("CAR-E PC", &p_open, ImGuiWindowFlags_NoCollapse);
 
             ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
 
-            ImGui::Text("Network status: ");
+            ui::draw_network_connection();
+            ImGui::Text("Avg input latency: %d ms", net::latency::get_avg_input_latency());
 
-            ImGui::SameLine();
-            if (net::auth::is_authenticated()) {
-                ImGui::PushStyleColor(ImGuiCol_Text, color::green);
-                ImGui::Text("Connected");
-                ImGui::PopStyleColor();
-            }
-            else {
-                ImGui::PushStyleColor(ImGuiCol_Text, color::red);
-                ImGui::Text("Unconnected");
-                ImGui::PopStyleColor();
+            ImGui::Separator();
+
+            ui::draw_speed_mode_buttons(&speed_mode);
+
+            ImGui::Separator();
+
+            ui::draw_arrows(input_state, arrow_images);
+
+            UltrasonicSensorData sensor_data = data_bridge::retreive::ultrasonic_data();
+            ImGui::Text("Left: %d cm, Right: %d cm, Straight %d cm", sensor_data.left, sensor_data.right, sensor_data.straight);
+            if (sensor_data.left < 10 || sensor_data.right < 10 || sensor_data.straight < 10) {
+
+                if (net::auth::is_authenticated() && (sensor_data.left != 0 || sensor_data.right != 0 || sensor_data.straight != 0)) {
+                    ImGui::OpenPopup("Object detected");
+            
+                    if (ImGui::BeginPopupModal("Object detected", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+                        ImGui::Text("Danger, you are close to something!");
+                        ImGui::EndPopup();
+                    }
+                }
             }
             ImGui::End();
+        }
+
+        if (!p_open) {
+            window::set_done(true);
         }
 
         // Renders the frame

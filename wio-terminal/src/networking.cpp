@@ -33,12 +33,12 @@ namespace net {
         size_t send_data(const void* data, size_t len, IPAddress ip, uint16_t port) {
             if (!data) {
                 Serial.printf("Unable to send data, passed data was a nullptr");
-                return false;
+                return 0;
             }
 
             if (!port || ip == INADDR_NONE) {
                 Serial.printf("Unable to send data, invalid address:port passed");
-                return false;
+                return 0;
             }
 
             internal::udp.beginPacket(ip, port);
@@ -56,6 +56,18 @@ namespace net {
             } else {
                 return 0;
             }
+        }
+    }
+
+    namespace sensor {
+        void send_data(const ultrasonic::Data& data) {
+            UltrasonicSensorData sensor_data = { };
+            sensor_data.left = data.left;
+            sensor_data.right = data.right;
+            sensor_data.straight = data.straight;
+            UltrasonicPacket net_data = custom_prot::construct_ultrasonic_packet(sensor_data);
+            net_data.sensor_data = custom_prot::ultrasonic_to_net_order(net_data.sensor_data);
+            internal::send_data(&net_data, sizeof(net_data), internal::client_ip, internal::client_port);
         }
     }
 
@@ -110,6 +122,24 @@ namespace net {
     namespace input {
         void process_input_data(InputData input_data) {
             input_handler::process_input_data(input_data);
+        }
+    }
+
+    namespace latency {
+        static uint8_t packet_counter = 0;
+
+        void handle_header(PacketHeader* packet_header) {
+            // How many packets should pass between echoing back the header
+            static const int echo_spacing = 10;
+            packet_counter++;
+            // Echo back the packet header to the client with a modified type
+            // Leave timestamp untouched as we pass the client roundtrip time
+            if (packet_counter == echo_spacing) {
+                // Reset counter (avoid overflow)
+                packet_counter = 0;
+                packet_header->type = TimestampSync;
+                net::internal::send_data(packet_header, sizeof(PacketHeader), internal::client_ip, internal::client_port);
+            }
         }
     }
     
@@ -169,6 +199,9 @@ namespace net {
                     }
 
                     if (read_bytes > 0) {
+                        // Echoes back packet header to client if criteria are met
+                        latency::handle_header(packet_header);
+
                         input::process_input_data(packet->input_data);
                     } else {
                         Serial.printf("Failed to read input header. Discarding.\n");
