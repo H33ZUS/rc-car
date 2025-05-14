@@ -141,11 +141,9 @@ namespace net {
         return client_connected;
     }
 
-    void update_connection_status(){
+    void update_connection_status(unsigned long now = millis()){
         static unsigned long last_heartbeat_check = 0;
         const unsigned long timeout = 1000;
-
-        unsigned long now = millis();
 
         if (now - last_heartbeat_check > timeout){
             if (client_connected){
@@ -157,6 +155,10 @@ namespace net {
             client_connected = true;
         }
         }
+    
+    void set_last_heartbeat(unsigned long time){
+        last_heartbeat_time = time;
+    }
 
 
 
