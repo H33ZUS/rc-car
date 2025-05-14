@@ -13,6 +13,30 @@
 #include <print>
 
 
+namespace connection {
+    constexpr int TIMEOUT_MS 2000;
+    bool lost = false;
+    bool popup_shown = false;
+
+    bool check_timeout(){
+        auto now = timer::now();
+        auto time_since_response = timer::duration_millis(net::internal::last_heartbeat_response, now);
+
+
+        if (time_since_response > TIMEOUT_MS && !lost){
+            lost = true;
+            popup_shown = false;
+            std::println("Connection to Wio terminal lost");
+            return true;
+        } else if (time_since_response <= TIMEOUT_MS && lost){
+            lost = false;
+            std::println("Connection to Wio terminal restored")
+        }
+        return false;
+    }
+
+}
+
 // Main code
 int main(int argc, char** argv) {
 
@@ -34,9 +58,6 @@ int main(int argc, char** argv) {
     int counter = 0;
     bool p_open = true;
     int speed_mode = 1;
-
-    auto last_response_time = timer::now();
-    bool show_connection_lost_popup = false;
 
     // init network
     auto ret = net::initialize_winsock();
@@ -67,6 +88,8 @@ int main(int argc, char** argv) {
     }
 
     ArrowImages arrow_images = arrows::load_arrow_images();
+
+    }
 
     // Main loop
     while (!window::is_done()) {
@@ -99,17 +122,18 @@ int main(int argc, char** argv) {
 
         }
 
+        connection::check_timeout();
+
+        // send heartbeat
         static auto last_heartbeat_send = timer::now();
         if (timer::duration_millis(last_heartbeat_send, timer::now()) > 1000){
-            PacketHeader packet{};
-            packet.type = DataType::Heartbeat;
-
-            send(socket.value(), &packet, sizeof(packet), 0);
             last_heartbeat_send = timer::now();
-        }
 
-        if (timer::duration_millis(last_response_time, timer::now()) > 2000){
-            show_connection_lost_popup = true;
+            PacketHeader heartbeat;
+            heartbeat.type = DataType::Heartbeat;
+
+            auto send_result = net::transport::send_data(socket_value(), (SOCKET_BUFFER*)&heartbeat, sizeof(heartbeat));
+
         }
 
         // If the window is minimized we don't want to render at the normal framerate
@@ -150,6 +174,21 @@ int main(int argc, char** argv) {
                 ImGui::PopStyleColor();
             }
 
+            if (connection::lost && !connection::popup_shown){
+                ImGui::OpenPopup("Connection Lost");
+                connection::popup_shown = true;
+            }
+
+            if (ImGui::BeginPopupModal("Connection Lost", nullptr, ImGuiWindowFlags_AlwaysAutoResize)){
+                ImGui::Text("Lost connection to Wio terminal");
+                ImGui::Text("Please check your network connection");
+
+                if (ImGui::Button("Ok", ImVec2(120, 0))){
+                    ImGui::CloseCurrentPopup();
+                }
+                ImGui::EndPopup();
+            }
+
             ImGui::Separator();
             ImGui::Text("Speed Mode:");
             ImGui::RadioButton("Slow", &speed_mode, 0);
@@ -173,19 +212,7 @@ int main(int argc, char** argv) {
                     ImGui::EndPopup();
                 }
             }
-            if (show_connection_lost_popup){
-                ImGui::OpenPopup("Connection Lost");
-            };
 
-            if (ImGui::BeginPopupModal("Connection Lost", nullptr, ImGuiWindowFlags_AlwaysAutoResize)){
-                ImGui::Text("Lost connection to Wio terminal. Please check your network");
-
-                if (ImGui::Button("Ok")){
-                    ImGui::CloseCurrentPopup();
-                    show_connection_lost_popup = false;
-                }
-
-                ImGui::EndPopup();
             }
             ImGui::End();
         }
@@ -197,7 +224,6 @@ int main(int argc, char** argv) {
 
         // Renders the frame
         window::rendering::end_frame();
-    }
 
     // Cleanup all the graphical resources before exit
     window::cleanup();

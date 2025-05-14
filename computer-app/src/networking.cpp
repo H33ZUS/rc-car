@@ -39,6 +39,8 @@ namespace net {
         bool is_authenticated = false;
         SOCKET active_socket = -1;
 
+        inline auto last_heartbeat_response = timer::now();
+
         std::string system_error_to_string(int error) {
             static char message[512] = {0};
             #ifdef _WIN32
@@ -315,6 +317,7 @@ namespace net {
                     return std::unexpected(Error::InvalidInput);
                 }
 
+
                 switch(packet_header->type) {
                     case DataType::Authentication: {
                         AuthPacket *packet = (AuthPacket*)(buffer);
@@ -341,6 +344,11 @@ namespace net {
                         }
                         UltrasonicSensorData data = custom_prot::ultrasonic_to_host_order(packet->sensor_data);
                         data_bridge::receive::ultrasonic_data(data);
+                        break;
+                    }
+                    case DataType::Heartbeat: {
+                        std::println("Recieved heartbeat confirmation from Wio terminal");
+                        internal::last_heartbeat_response = timer::now();
                         break;
                     }
                     default:

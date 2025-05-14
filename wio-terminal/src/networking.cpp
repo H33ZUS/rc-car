@@ -160,6 +160,12 @@ namespace net {
         last_heartbeat_time = time;
     }
 
+    void send_heartbeat_confirmation(){
+        PacketHeader response;
+        response.type = DataType::Heartbeat;
+        internal::send_data(&response, sizeof(response), internal::client_ip, internal::client_port);
+    }
+
 
 
     void process_incoming_packets() {
@@ -221,6 +227,8 @@ namespace net {
                     last_heartbeat_time = millis();
                     client_connected = true;
                     Serial.printf("Recieved Heartbeat. \n");
+
+                    send_heartbeat_confirmation();
                     break;
                 }
                 default:

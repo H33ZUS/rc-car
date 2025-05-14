@@ -33,6 +33,15 @@ void loop() {
     net::process_incoming_packets();
     net::update_connection_status();
 
+    static bool was_connected = false;
+
+    bool is_connected = net::is_client_connected();
+
+    if (is_connected != was_connected){
+        Serial.println(is_connected ? "Client connected" : "Client disconnected")
+        was_connected = is_connected;
+    }
+
     #ifdef DEBUG
     lcd::write_label_screen(F("IP Address:"), net::wifi::get_local_ipv4().toString().c_str());
     #endif // DEBUG
@@ -46,7 +55,9 @@ void loop() {
     lcd::write_label_screen(F("Right:"), BOOL_TO_STR(input_state.right));
     #endif // DEBUG    
 
-    if (net::is_client_connected()){
+
+
+    if (is_connected){
 
         if (input_state.forward) {
             ir_emitter::emit_forward();
@@ -70,4 +81,5 @@ void loop() {
     }
     lcd::reset_drawing_offsets();
     yield();
+}
 }
