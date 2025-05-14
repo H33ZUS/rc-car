@@ -35,6 +35,9 @@ int main(int argc, char** argv) {
     bool p_open = true;
     int speed_mode = 1;
 
+    auto last_response_time = timer::now();
+    bool show_connection_lost_popup = false;
+
     // init network
     auto ret = net::initialize_winsock();
     if (!ret) {
@@ -89,8 +92,25 @@ int main(int argc, char** argv) {
         }
 
         auto processing_result = net::packet_handling::process_packets(socket.value());
-        if (!processing_result) {
+        if (processing_result) {
+            last_response_time = timer::now(); // successfully recieved something
+        }else {
             std::println("Failed to process packet. Err: {}", net::error::to_string(ret.error()));
+
+        }
+
+        static auto last_heartbeat_send = timer::now();
+        if (timer::duration_millis(last_heartbeat_send, timer::now()) > 1000){
+            PacketHeader packet{};
+            packet.type = DataType::Heartbeat;
+            packet.size = 0
+
+            send(socket.value(), &packet, sizeof(packet), 0);
+            last_heartbeat_send = timer::now();
+        }
+
+        if (timer::duration_millis(last_response_time, timer::now()) > 2000){
+            show_connection_lost_popup = true;
         }
 
         // If the window is minimized we don't want to render at the normal framerate
@@ -153,6 +173,20 @@ int main(int argc, char** argv) {
                     ImGui::Text("Danger, you are close to something!");
                     ImGui::EndPopup();
                 }
+            }
+            if (show_connection_lost_popup){
+                ImGui::OpenPopup("Connection Lost");
+            };
+
+            if (ImGui::BeginPopupModal("Connection Lost", nullptr, ImGuiWindowFlags_AlwaysAutoResize)){
+                ImGui::Text("Lost connection to Wio terminal. Please check your network");
+
+                if (ImGui::Button("Ok")){
+                    ImGui::CloseCurrentPopup();
+                    show_connection_lost_popup = false;
+                }
+
+                ImGui::EndPopup();
             }
             ImGui::End();
         }
