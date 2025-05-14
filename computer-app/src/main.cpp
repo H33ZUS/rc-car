@@ -103,7 +103,6 @@ int main(int argc, char** argv) {
         if (timer::duration_millis(last_heartbeat_send, timer::now()) > 1000){
             PacketHeader packet{};
             packet.type = DataType::Heartbeat;
-            packet.size = 0
 
             send(socket.value(), &packet, sizeof(packet), 0);
             last_heartbeat_send = timer::now();
