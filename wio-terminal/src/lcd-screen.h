@@ -11,6 +11,8 @@ namespace lcd {
   void reset_drawing_offsets();
 
   void set_text_size(int size);
+
+  void wifi_strength_colour(long dbm);
   
   void write_label_screen(const char* label, const char* value);
   void write_label_screen(const __FlashStringHelper* label, const char* value);

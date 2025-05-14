@@ -11,6 +11,8 @@ namespace ui {
     void draw_network_connection();
 
     void draw_speed_mode_buttons(int* speed_mode);
+
+    void draw_connection_status(long dbm);
 };
 
 #endif // USER_INTERFACE_H

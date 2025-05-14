@@ -6,10 +6,12 @@
 namespace data_bridge {
     namespace receive {
         void ultrasonic_data(UltrasonicSensorData d);
+        void dbm_data(WifiData data);
     }
     
     namespace retreive {
         UltrasonicSensorData ultrasonic_data();
+        WifiData dbm_data();
     }
 }
 

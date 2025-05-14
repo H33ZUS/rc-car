@@ -1,5 +1,6 @@
 #include "lcd-screen.h"
 #include "WString.h"
+#include"TFT_eSPI.h"
 
 #define START_Y_OFFSET 40
 #define START_X_OFFSET 10
@@ -22,6 +23,21 @@ namespace lcd {
         internal::tft.fillScreen(TFT_BLACK);
         lcd::set_text_size(2);
         digitalWrite(LCD_BACKLIGHT, HIGH);
+    }
+
+    void wifi_strength_colour(long dbm) {
+        if (dbm < -20 && dbm > -70) {
+            internal::tft.fillScreen(TFT_GREEN);
+        }
+
+        else if (dbm < -70 && dbm > -85) {
+            internal::tft.fillScreen(TFT_YELLOW);
+        }
+
+        else if (dbm < -85) {
+            internal::tft.fillScreen(TFT_RED);
+    }
+
     }
 
     // Should be called after the last item has been drawn

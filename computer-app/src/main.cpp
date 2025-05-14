@@ -103,6 +103,10 @@ int main(int argc, char** argv) {
 
             ui::draw_arrows(input_state, arrow_images);
 
+            ImGui::Separator();
+
+
+
             UltrasonicSensorData sensor_data = data_bridge::retreive::ultrasonic_data();
             ImGui::Text("Left: %d cm, Right: %d cm, Straight %d cm", sensor_data.left, sensor_data.right, sensor_data.straight);
             if (sensor_data.left < 10 || sensor_data.right < 10 || sensor_data.straight < 10) {
@@ -116,6 +120,11 @@ int main(int argc, char** argv) {
                     }
                 }
             }
+
+            WifiData wifi_data = data_bridge::retreive::dbm_data();
+            ImGui::Text("WiFi DMB: %d", wifi_data.dbm);
+            ui::draw_connection_status(wifi_data.dbm);
+            
             ImGui::End();
         }
 

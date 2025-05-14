@@ -32,12 +32,12 @@ namespace net {
 
         size_t send_data(const void* data, size_t len, IPAddress ip, uint16_t port) {
             if (!data) {
-                Serial.printf("Unable to send data, passed data was a nullptr");
+                Serial.printf("Unable to send data, passed data was a nullptr\n");
                 return 0;
             }
 
             if (!port || ip == INADDR_NONE) {
-                Serial.printf("Unable to send data, invalid address:port passed");
+                Serial.printf("Unable to send data, invalid address:port passed\n");
                 return 0;
             }
 
@@ -94,7 +94,28 @@ namespace net {
         IPAddress get_local_ipv4() {
             return WiFi.localIP();
         }
-    }
+        
+        Data get_wifi_strength() {
+            net::Data data = { };
+            data.dbm = WiFi.RSSI();
+            return data;
+        }
+
+        void send_wifi_strength(const net::Data& data) {
+            WifiData wifi_data = { };
+            wifi_data.dbm = data.dbm;
+
+            WifiPacket net_data = custom_prot::construct_wifi_packet(wifi_data);
+            net_data.wifi_data = custom_prot::wifi_to_net_order(net_data.wifi_data);
+            internal::send_data(&net_data, sizeof(net_data), internal::client_ip, internal::client_port);
+        }
+
+        void process_wifi_data() {
+            Data data = get_wifi_strength();
+            send_wifi_strength(data);
+        }
+            
+        }
 
     namespace auth {
         void send_auth(uint64_t key, IPAddress ip, uint16_t port) {

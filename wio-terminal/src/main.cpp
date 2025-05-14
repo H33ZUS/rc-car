@@ -1,6 +1,7 @@
 #include "Arduino.h"
 #include "rpcWiFi.h"
 #include "variant.h"
+#include"TFT_eSPI.h"
 
 #include "ir-emitter.h"
 
@@ -10,8 +11,11 @@
 #include "ultrasonic-sensor.h"
 #include "pins.h"
 
-#define WIFI_SSID ""
-#define WIFI_PASSWORD ""
+TFT_eSPI tft;
+const int beginMill = millis();
+
+#define WIFI_SSID "Nonchalant"
+#define WIFI_PASSWORD "hejhejhejdådådå"
 
 #define UDP_PORT 11000
 
@@ -46,7 +50,9 @@ void loop() {
     lcd::write_label_screen(F("Backward:"), BOOL_TO_STR(input_state.backward));
     lcd::write_label_screen(F("Left:"), BOOL_TO_STR(input_state.left));
     lcd::write_label_screen(F("Right:"), BOOL_TO_STR(input_state.right));
-    #endif // DEBUG    
+    #endif // DEBUG
+
+    //Serial.println(WiFi.RSSI());
 
     // When did we send the last time
     static unsigned long last_ir_send = 0;
@@ -67,12 +73,23 @@ void loop() {
             last_ir_send = millis();
         }
     }
+    
+    net::wifi::process_wifi_data();
+    int wifi_strength_buffer = 1000;
    
-    static int last_send = millis();
+    /*static int last_send = millis();
     if (millis()-last_send > 100){
         last_send = millis();
         ultrasonic::send_distance();
     }
+
+    Serial.println("Should change wifi!");
+    if (millis() >= beginMill + wifi_strength_buffer) {
+        wifi_strength_buffer += 1000;
+        Serial.println(last_send + wifi_strength_buffer);
+        lcd::wifi_strength_colour(WiFi.RSSI());
+    }*/
+
     lcd::reset_drawing_offsets();
     yield();
 }
