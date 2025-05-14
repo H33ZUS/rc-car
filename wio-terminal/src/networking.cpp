@@ -141,11 +141,11 @@ namespace net {
         return client_connected;
     }
 
-    void update_connection_status(unsigned long now = millis()){
+    void update_connection_status() {
         static unsigned long last_heartbeat_check = 0;
         const unsigned long timeout = 1000;
 
-        if (now - last_heartbeat_check > timeout){
+        if (millis() - last_heartbeat_check > timeout){
             if (client_connected){
                 Serial.println("No heartbeat recieved in 1 second - client disconnected");
             }
@@ -154,7 +154,7 @@ namespace net {
         }else {
             client_connected = true;
         }
-        }
+    }
     
     void set_last_heartbeat(unsigned long time){
         last_heartbeat_time = time;
