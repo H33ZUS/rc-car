@@ -37,10 +37,11 @@ struct UltrasonicSensorData {
   uint32_t right;
 };
 
-typedef struct _SpeedModeData {
-  uint8_t f; // Fast
-  uint8_t m; // Medium
-  uint8_t s; // Slow
+typedef enum _SpeedModeData {
+  Slow,
+  Medium,
+  Fast,
+  last,
 } SpeedModeData;
 
 // Important to make sure we have no padding
