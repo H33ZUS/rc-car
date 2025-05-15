@@ -387,6 +387,17 @@ namespace net {
                         data_bridge::receive::ultrasonic_data(data);
                         break;
                     }
+                    case DataType::Wifi: {
+                        WifiPacket *packet = (WifiPacket*)(buffer);
+                        if (packet_bytes < sizeof(WifiPacket)) {
+                            std::println("Remaining bytes are smaller than auth packet {}/{}", packet_bytes, sizeof(UltrasonicPacket));
+                            return std::unexpected(Error::PartialRead);
+                        }
+                        WifiData data = custom_prot::wifi_to_host_order(packet->wifi_data);
+                        data_bridge::receive::dbm_data(data);
+                        break;
+                    }
+                    
                     default:
                         std::println("Encountered unrecognized data type {}", packet_header->type);
                         return std::unexpected(Error::InvalidPacketType);

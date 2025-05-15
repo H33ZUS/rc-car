@@ -61,6 +61,17 @@ SpeedModePacket custom_prot::construct_speed_mode_packet(SpeedModeData speed_mod
   return speed_mode_packet;
 }
 
+WifiPacket custom_prot::construct_wifi_packet(WifiData wifi_data) {
+  WifiPacket wifi_packet = { };
+  PacketHeader packet_header = { };
+
+  packet_header.type = DataType::Wifi;
+  wifi_packet.packet_header = packet_header;
+  wifi_packet.wifi_data = wifi_data;
+
+  return wifi_packet;
+}
+
 AuthHeader custom_prot::auth_to_host_order(AuthHeader auth_header) {
   auth_header.key = net_utils::ntohll(auth_header.key);
   return auth_header;
@@ -82,4 +93,14 @@ UltrasonicSensorData custom_prot::ultrasonic_to_host_order(UltrasonicSensorData 
 UltrasonicSensorData custom_prot::ultrasonic_to_net_order(UltrasonicSensorData sensor_data) {
   // This is an involution.
   return custom_prot::ultrasonic_to_host_order(sensor_data);
+}
+
+WifiData custom_prot::wifi_to_host_order(WifiData wifi_data) {
+  WifiData data = wifi_data;
+  data.dbm = net_utils::ntohl(data.dbm);
+  return data;
+}
+
+WifiData custom_prot::wifi_to_net_order(WifiData wifi_data) {
+  return custom_prot::wifi_to_host_order(wifi_data);
 }

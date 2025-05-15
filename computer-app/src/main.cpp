@@ -2,9 +2,12 @@
 #include "timer.h"
 #include "user-interface.h"
 #include "data-bridge.h"
+#include "radar-logic.h"
 #include "network-initialization.h"
 
+#include "color.h"
 #include "imgui.h"
+#include <cstdint>
 #include <cstdlib>
 #include <print>
 
@@ -109,9 +112,36 @@ int main(int argc, char** argv) {
 
             ImGui::Separator();
 
+            ImVec2 position = ImGui::GetCursorScreenPos();
+
             ui::draw_arrows(input_state, arrow_images);
 
+            ImGui::Separator();
+
             UltrasonicSensorData sensor_data = data_bridge::retreive::ultrasonic_data();
+            
+            //ImVec2 position = ImGui::GetCursorScreenPos();
+            radar::set_values(sensor_data, position, 1080, 1920);
+
+            ImVec2 center = radar::center();
+
+            //draws background circle and inner dot
+            float radius = radar::radius();
+            ImGui::GetWindowDrawList()->AddCircleFilled(center, radius, color::IM::radar_green);
+            ImGui::GetWindowDrawList()->AddCircleFilled(center, 2, color::IM::radar_outline);
+
+            //draws rings
+            for (int i = 0; i < 6; i++) {
+                float inner_radius = radar::inner_radius(i);
+                ImGui::GetWindowDrawList()->AddCircle(center, inner_radius , color::IM::radar_outline,50,  3.0f);
+            }
+
+            // draw obstacle position
+            for (int i = 0; i < 3; i++ ) {
+                radar::ObstacleLine obstacle = radar::obstacle(i);
+                ImGui::GetWindowDrawList()->AddLine(obstacle.start, obstacle.end, color::IM::red, 5.0f);
+            } 
+
             ImGui::Text("Left: %d cm, Right: %d cm, Straight %d cm", sensor_data.left, sensor_data.right, sensor_data.straight);
             if (sensor_data.left < 10 || sensor_data.right < 10 || sensor_data.straight < 10) {
 
@@ -124,6 +154,11 @@ int main(int argc, char** argv) {
                     }
                 }
             }
+
+            WifiData wifi_data = data_bridge::retreive::dbm_data();
+            ImGui::Text("WiFi DBM: %d", wifi_data.dbm);
+            ui::draw_connection_status(wifi_data.dbm);
+            
             ImGui::End();
         }
 

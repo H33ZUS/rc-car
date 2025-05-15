@@ -1,6 +1,7 @@
 #include "Arduino.h"
 #include "rpcWiFi.h"
 #include "variant.h"
+#include"TFT_eSPI.h"
 
 #include "ir-emitter.h"
 
@@ -9,6 +10,10 @@
 #include "lcd-screen.h"
 #include "ultrasonic-sensor.h"
 #include "pins.h"
+
+TFT_eSPI tft;
+
+static bool good_connection, ok_connection, bad_connection;
 
 #define WIFI_SSID ""
 #define WIFI_PASSWORD ""
@@ -34,6 +39,7 @@ void setup() {
 
 void loop() {
     net::process_incoming_packets();
+    Serial.println(good_connection);
 
     #ifdef DEBUG
     lcd::write_label_screen(F("IP Address:"), net::wifi::get_local_ipv4().toString().c_str());
@@ -46,7 +52,7 @@ void loop() {
     lcd::write_label_screen(F("Backward:"), BOOL_TO_STR(input_state.backward));
     lcd::write_label_screen(F("Left:"), BOOL_TO_STR(input_state.left));
     lcd::write_label_screen(F("Right:"), BOOL_TO_STR(input_state.right));
-    #endif // DEBUG    
+    #endif // DEBUG
 
     // When did we send the last time
     static unsigned long last_ir_send = 0;
@@ -67,12 +73,44 @@ void loop() {
             last_ir_send = millis();
         }
     }
-   
-    static int last_send = millis();
+    
+    net::wifi::process_wifi_data();
+
+    /*static int last_send = millis();
     if (millis()-last_send > 100){
         last_send = millis();
         ultrasonic::send_distance();
-    }
+    }*/
+
+    static int last_wifi_check = millis();
+    if (millis()-last_wifi_check > 3000) {
+        int wifi_strength = WiFi.RSSI();
+        if (wifi_strength > -60 && good_connection == false) {
+            good_connection = true;
+            ok_connection = false;
+            bad_connection = false;
+            lcd::wifi_strength_colour(lcd::connection::good);
+        }
+
+        else if (wifi_strength <= -60 && wifi_strength > -75 && ok_connection == false) {
+            good_connection = false;
+            ok_connection = true;
+            bad_connection = false;
+            lcd::wifi_strength_colour(lcd::connection::ok);
+        }
+
+        else if (wifi_strength <= -75 && bad_connection == false) {
+            good_connection = false;
+            ok_connection = false;
+            bad_connection = true;
+            lcd::wifi_strength_colour(lcd::connection::bad);
+        }
+
+        last_wifi_check = millis();
+        Serial.println(last_wifi_check);
+        lcd::wifi_strength_colour(WiFi.RSSI());
+    };
+
     lcd::reset_drawing_offsets();
     yield();
 }

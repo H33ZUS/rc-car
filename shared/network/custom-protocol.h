@@ -13,6 +13,7 @@ typedef enum _DataType {
     UltrasonicSensor = 2,
     TimestampSync = 3,
     SpeedModeSwitch = 4,
+    Wifi = 5,
 } DataType;
 
 typedef struct _PacketHeader {
@@ -44,6 +45,10 @@ enum SpeedModeData {
   last,
 };
 
+struct WifiData {
+  uint32_t dbm;
+};
+
 // Important to make sure we have no padding
 #pragma pack(push, 1)
 struct AuthPacket {
@@ -66,6 +71,11 @@ struct SpeedModePacket {
   uint8_t speed_mode_data;
 };
 
+struct WifiPacket {
+  PacketHeader packet_header;
+  WifiData wifi_data;
+};
+
 #pragma pack(pop)
 
 namespace custom_prot {
@@ -73,12 +83,16 @@ namespace custom_prot {
   InputPacket construct_input_packet(InputData input_data);
   UltrasonicPacket construct_ultrasonic_packet(UltrasonicSensorData sensor_data);
   SpeedModePacket construct_speed_mode_packet(SpeedModeData speed_mode_data);
+  WifiPacket construct_wifi_packet(WifiData wifi_data);
 
   AuthHeader auth_to_host_order(AuthHeader auth_header);
   AuthHeader auth_to_net_order(AuthHeader auth_header);
 
   UltrasonicSensorData ultrasonic_to_host_order(UltrasonicSensorData sensor_data);
   UltrasonicSensorData ultrasonic_to_net_order(UltrasonicSensorData sensor_data);
+
+  WifiData wifi_to_host_order(WifiData wifi_data);
+  WifiData wifi_to_net_order(WifiData wifi_data);
 }
 
 #endif

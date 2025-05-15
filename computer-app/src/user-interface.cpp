@@ -4,6 +4,7 @@
 #include "image-loader.h"
 #include "networking.h"
 #include "color.h"
+#include "data-bridge.h"
 
 #include <print>
 
@@ -68,5 +69,27 @@ namespace ui {
         ImGui::SameLine();
         ImGui::RadioButton("Fast", speed_mode, 2);
         ImGui::Text(std::format("Current Speed Mode Value: {}", *speed_mode).c_str());
+    }
+
+    void draw_connection_status(long dbm) {
+        ImGui::Text("Network Strength: ");
+
+        if (dbm <= -20 && dbm > -70) {
+            ImGui::PushStyleColor(ImGuiCol_Text, color::green);
+            ImGui::Text("Good Connection!");
+            ImGui::PopStyleColor();
+        }
+
+        else if (dbm <= -70 && dbm > -85) {
+            ImGui::PushStyleColor(ImGuiCol_Text, color::yellow);
+            ImGui::Text("OK Connection!");
+            ImGui::PopStyleColor();
+        }
+
+        else if (dbm <= -85) {
+            ImGui::PushStyleColor(ImGuiCol_Text, color::red);
+            ImGui::Text("Bad Connection!");
+            ImGui::PopStyleColor();        
+        }
     }
 }
