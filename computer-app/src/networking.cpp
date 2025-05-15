@@ -228,6 +228,17 @@ namespace net {
             return { };
         }
 
+        std::expected<void, Error> send_speed_mode_packet(SOCKET socket, SpeedModeData speed_mode_data) {
+            SpeedModePacket packet = custom_prot::construct_speed_mode_packet(speed_mode_data);
+            auto result = transport::send_data(socket, (SOCKET_BUFFER*)(&packet), sizeof(packet));
+
+            if (!result) {
+                return std::unexpected(result.error());
+            }
+
+            return { };
+        }
+
         // Set when packets are sent, used in should_retransmit_input to avoid too frequent re-sends of input
         auto last_send = timer::now();
         void send_input_state(const input_handler::InputState& state) {
@@ -240,7 +251,22 @@ namespace net {
                 last_send = timer::now();
             }
         }
+        
+        void send_speed_mode_state(const int state) {
+            SpeedModeData speed_mode_data = (SpeedModeData)state;
+            if (speed_mode_data >= SpeedModeData::last) {
+                std::println("Illegal speed mode.");
+            }
 
+            auto ret = net::user_input::send_speed_mode_packet(internal::active_socket, speed_mode_data);
+
+            if (!ret) {
+                std::println("Failed to send speed mode data. Err: {}", net::error::to_string(ret.error()));
+            } else {
+                last_send = timer::now();
+            }
+        }
+        
         void key_event_callback(const input_handler::InputState& state) {
             send_input_state(state);
         }

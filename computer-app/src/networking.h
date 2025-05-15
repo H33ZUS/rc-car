@@ -57,6 +57,8 @@ namespace net {
     namespace user_input {
         void send_input_state(const input_handler::InputState& state);
 
+        void send_speed_mode_state(const int state);
+
         std::expected<void, Error> register_key_event_callback();
 
         bool should_retransmit_input();

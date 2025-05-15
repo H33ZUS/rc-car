@@ -37,8 +37,10 @@ int main(int argc, char** argv) {
     // Our state
     int counter = 0;
     bool p_open = true;
-    int speed_mode = 1;
 
+    int current_speed_mode = 1; // default 1: medium
+    int speed_mode = 1;
+        
     // init network
     // check for network errors
     auto init_result  = init::init_network(ip, port);
@@ -99,6 +101,12 @@ int main(int argc, char** argv) {
         }
 
         input_handler::InputState input_state = input_handler::get_input_state();
+
+        // checking speed mode 
+        if (speed_mode != current_speed_mode) {
+            net::user_input::send_speed_mode_state(speed_mode);
+            current_speed_mode = speed_mode;
+        }
         
         // Here the actual frame starts
         window::rendering::begin_frame();
