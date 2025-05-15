@@ -12,7 +12,7 @@ namespace lcd {
 
   void set_text_size(int size);
 
-  void wifi_strength_colour(long dbm);
+  void wifi_strength_colour(int connection);
   
   void write_label_screen(const char* label, const char* value);
   void write_label_screen(const __FlashStringHelper* label, const char* value);
@@ -21,6 +21,12 @@ namespace lcd {
   void write_screen(const char* str, bool same_line = false);
   void write_screen(const __FlashStringHelper* str, bool same_line = false);
   void write_screen(const __FlashStringHelper* str, int x, int y);
+
+  typedef enum connection {
+      good = 0,
+      ok = 1,
+      bad = 2,
+  } connection;
 }
 
 #endif

@@ -7,7 +7,6 @@
 #define X_VALUE_SPACING 150
 #define Y_VALUE_SPACING 20
 
-
 namespace lcd {
     namespace internal {
         TFT_eSPI tft;
@@ -25,18 +24,21 @@ namespace lcd {
         digitalWrite(LCD_BACKLIGHT, HIGH);
     }
 
-    void wifi_strength_colour(long dbm) {
-        if (dbm < -20 && dbm > -70) {
+    void wifi_strength_colour(int connection) {
+
+        switch (connection) {
+            case lcd::connection::good:
             internal::tft.fillScreen(TFT_GREEN);
-        }
+            break;
 
-        else if (dbm < -70 && dbm > -85) {
+            case lcd::connection::ok:
             internal::tft.fillScreen(TFT_YELLOW);
-        }
+            break;
 
-        else if (dbm < -85) {
+            case lcd::connection::bad:
             internal::tft.fillScreen(TFT_RED);
-    }
+            break;
+        }
 
     }
 
