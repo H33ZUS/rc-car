@@ -110,8 +110,6 @@ int main(int argc, char** argv) {
 
             ImGui::Separator();
 
-
-
             UltrasonicSensorData sensor_data = data_bridge::retreive::ultrasonic_data();
             
             //ImVec2 position = ImGui::GetCursorScreenPos();
