@@ -25,7 +25,6 @@ namespace lcd {
     }
 
     void wifi_strength_colour(int connection) {
-
         switch (connection) {
             case lcd::connection::good:
             internal::tft.fillScreen(TFT_GREEN);
@@ -39,7 +38,6 @@ namespace lcd {
             internal::tft.fillScreen(TFT_RED);
             break;
         }
-
     }
 
     // Should be called after the last item has been drawn
