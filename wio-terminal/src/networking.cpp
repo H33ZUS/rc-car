@@ -9,8 +9,11 @@
 #include "rpcWiFi.h"
 #include "WiFiUdp.h"
 
+
 // 10x the size of the biggest supported udp packet, placeholder
 #define MAX_PACKET_SIZE 50
+
+static unsigned long last_heartbeat_time = 0;
 
 namespace net {
     namespace internal {
@@ -135,30 +138,33 @@ namespace net {
     }
 
     static bool client_connected = false;
-    unsigned long last_heartbeat_time = 0;
+
+    void set_last_heartbeat(unsigned long time){
+        last_heartbeat_time = time;
+    }
+
+    unsigned long get_last_heartbeat(){
+        return last_heartbeat_time;
+    }
 
     bool is_client_connected(){
         return client_connected;
     }
 
     void update_connection_status() {
-        static unsigned long last_heartbeat_check = 0;
-        const unsigned long timeout = 1000;
+        static unsigned long last_check = 0;
+        const unsigned long timeout = 1500;
 
-        if (millis() - last_heartbeat_check > timeout){
-            if (client_connected){
-                Serial.println("No heartbeat recieved in 1 second - client disconnected");
+        if (millis() - last_check > 100){
+            last_check = millis();
+            bool currently_connected = (millis() - get_last_heartbeat() <= timeout);
+
+            if (currently_connected != is_client_connected()){
+                Serial.printf("Connection state changed: %s\n", currently_connected ? "Connected" : "Disconnected");
             }
-
-            client_connected = false;
-        }else {
-            client_connected = true;
         }
     }
-    
-    void set_last_heartbeat(unsigned long time){
-        last_heartbeat_time = time;
-    }
+
 
     void send_heartbeat_confirmation(){
         PacketHeader response;
@@ -224,8 +230,7 @@ namespace net {
                     break;
                 }
                 case DataType::Heartbeat: {
-                    last_heartbeat_time = millis();
-                    client_connected = true;
+                    set_last_heartbeat(millis());
                     Serial.printf("Recieved Heartbeat. \n");
 
                     send_heartbeat_confirmation();

@@ -12,30 +12,11 @@
 #include <cstdlib>
 #include <print>
 
-
-namespace connection {
-    constexpr int TIMEOUT_MS 2000;
-    bool lost = false;
-    bool popup_shown = false;
-
-    bool check_timeout(){
-        auto now = timer::now();
-        auto time_since_response = timer::duration_millis(net::internal::last_heartbeat_response, now);
+#include "heartbeat.h"
 
 
-        if (time_since_response > TIMEOUT_MS && !lost){
-            lost = true;
-            popup_shown = false;
-            std::println("Connection to Wio terminal lost");
-            return true;
-        } else if (time_since_response <= TIMEOUT_MS && lost){
-            lost = false;
-            std::println("Connection to Wio terminal restored")
-        }
-        return false;
-    }
 
-}
+
 
 // Main code
 int main(int argc, char** argv) {
@@ -89,8 +70,6 @@ int main(int argc, char** argv) {
 
     ArrowImages arrow_images = arrows::load_arrow_images();
 
-    }
-
     // Main loop
     while (!window::is_done()) {
         // Handle all window events
@@ -116,24 +95,22 @@ int main(int argc, char** argv) {
 
         auto processing_result = net::packet_handling::process_packets(socket.value());
         if (processing_result) {
-            last_response_time = timer::now(); // successfully recieved something
+            auto last_response_time = timer::now(); // successfully recieved something
         }else {
             std::println("Failed to process packet. Err: {}", net::error::to_string(ret.error()));
 
         }
 
-        connection::check_timeout();
 
         // send heartbeat
         static auto last_heartbeat_send = timer::now();
         if (timer::duration_millis(last_heartbeat_send, timer::now()) > 1000){
             last_heartbeat_send = timer::now();
-
-            PacketHeader heartbeat;
-            heartbeat.type = DataType::Heartbeat;
-
-            auto send_result = net::transport::send_data(socket_value(), (SOCKET_BUFFER*)&heartbeat, sizeof(heartbeat));
-
+            net::heartbeat::send_heartbeat();
+        }
+        
+        if (!heartbeat_header::is_connection_alive()) {
+            net::auth::set_unauthenticated();
         }
 
         // If the window is minimized we don't want to render at the normal framerate
@@ -152,7 +129,7 @@ int main(int argc, char** argv) {
             ImGui::SetNextWindowSize(ImVec2(1920, 1080), ImGuiCond_FirstUseEver);
 
             ImGui::Begin("CAR-E PC", &p_open, ImGuiWindowFlags_NoCollapse);
-            if (ImGui::Button("Button"))
+            if (ImGui::Button("Button")) {
                 counter++;
 
             ImGui::SameLine();
@@ -163,6 +140,8 @@ int main(int argc, char** argv) {
             ImGui::Text("Network status: ");
 
             ImGui::SameLine();
+            }
+
             if (net::auth::is_authenticated()) {
                 ImGui::PushStyleColor(ImGuiCol_Text, color::green);
                 ImGui::Text("Connected");
@@ -174,19 +153,19 @@ int main(int argc, char** argv) {
                 ImGui::PopStyleColor();
             }
 
-            if (connection::lost && !connection::popup_shown){
+            if (!heartbeat_header::is_connection_alive()) {
                 ImGui::OpenPopup("Connection Lost");
-                connection::popup_shown = true;
-            }
+                
+                if (ImGui::BeginPopupModal("Connection Lost", nullptr, ImGuiWindowFlags_AlwaysAutoResize)){
+                    ImGui::Text("Lost connection to Wio terminal");
+                    ImGui::Text("Please check your network connection");
 
-            if (ImGui::BeginPopupModal("Connection Lost", nullptr, ImGuiWindowFlags_AlwaysAutoResize)){
-                ImGui::Text("Lost connection to Wio terminal");
-                ImGui::Text("Please check your network connection");
-
-                if (ImGui::Button("Ok", ImVec2(120, 0))){
-                    ImGui::CloseCurrentPopup();
+                    if (ImGui::Button("Ok", ImVec2(120, 0))){
+                        ImGui::CloseCurrentPopup();
+                    }
+                    ImGui::EndPopup();
                 }
-                ImGui::EndPopup();
+
             }
 
             ImGui::Separator();
@@ -213,17 +192,17 @@ int main(int argc, char** argv) {
                 }
             }
 
-            }
             ImGui::End();
         }
 
-        if (!p_open) 
-        {
+        if (!p_open) {
             window::set_done(true);
         }
 
         // Renders the frame
         window::rendering::end_frame();
+    }
+    
 
     // Cleanup all the graphical resources before exit
     window::cleanup();
@@ -233,3 +212,4 @@ int main(int argc, char** argv) {
 
     return 0;
 }
+

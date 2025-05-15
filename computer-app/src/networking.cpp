@@ -2,6 +2,7 @@
 #include "input-handler.h"
 #include "timer.h"
 #include "data-bridge.h"
+#include "heartbeat.h"
 
 #include <cstring>
 #include <print>
@@ -38,8 +39,6 @@ namespace net {
         sockaddr_in server_address;
         bool is_authenticated = false;
         SOCKET active_socket = -1;
-
-        inline auto last_heartbeat_response = timer::now();
 
         std::string system_error_to_string(int error) {
             static char message[512] = {0};
@@ -191,6 +190,10 @@ namespace net {
           return internal::is_authenticated;
         }
 
+        void set_unauthenticated() {
+          internal::is_authenticated = false;
+        }
+
         std::expected<void, Error> send_auth(SOCKET socket) {
             AuthHeader auth_header = { KEY_AUTH };
             AuthPacket packet = custom_prot::construct_auth_packet(auth_header);
@@ -263,6 +266,18 @@ namespace net {
             // so too many packages will build up a queue
             const int retransmit_delay = 50;
             return elapsed_millis > retransmit_delay;
+        }
+    }
+
+    namespace heartbeat {
+
+        void send_heartbeat() {
+            HeartbeatPacket packet = custom_prot::construct_heartbeat_packet();
+            auto result = transport::send_data(internal::active_socket, (SOCKET_BUFFER*)(&packet), sizeof(packet));
+
+            if (!result){
+                std::println("Failed to send");
+            }
         }
     }
 
@@ -348,7 +363,7 @@ namespace net {
                     }
                     case DataType::Heartbeat: {
                         std::println("Recieved heartbeat confirmation from Wio terminal");
-                        internal::last_heartbeat_response = timer::now();
+                        heartbeat_header::update_last_response();
                         break;
                     }
                     default:

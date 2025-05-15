@@ -61,7 +61,7 @@ UltrasonicSensorData custom_prot::ultrasonic_to_net_order(UltrasonicSensorData s
 }
 
 HeartbeatPacket custom_prot::construct_heartbeat_packet(){
-  HeartbeatPacket packet = {};
+  HeartbeatPacket packet = { };
   packet.packet_header.type = DataType::Heartbeat;
   return packet;
 }

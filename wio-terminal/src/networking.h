@@ -10,6 +10,9 @@
 namespace net {
   bool init(const char* ssid, const char* password, int listen_port);
   void process_incoming_packets();
+  void set_last_heartbeat(unsigned long time);
+  unsigned long get_last_heartbeat();
+  void send_heartbeat_confirmation();
 
   void update_connection_status();
 

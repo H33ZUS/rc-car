@@ -8,8 +8,8 @@
 #include "ultrasonic-sensor.h"
 #include "pins.h"
 
-#define WIFI_SSID "Noah's Galaxy S22 Ultra"
-#define WIFI_PASSWORD "hejhejhej"
+#define WIFI_SSID ""
+#define WIFI_PASSWORD ""
 
 #define UDP_PORT 11000
 
@@ -38,7 +38,7 @@ void loop() {
     bool is_connected = net::is_client_connected();
 
     if (is_connected != was_connected){
-        Serial.println(is_connected ? "Client connected" : "Client disconnected")
+        Serial.println(is_connected ? "Client connected" : "Client disconnected");
         was_connected = is_connected;
     }
 
@@ -82,4 +82,4 @@ void loop() {
     lcd::reset_drawing_offsets();
     yield();
 }
-}
+

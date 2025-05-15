@@ -46,6 +46,7 @@ namespace net {
 
     namespace auth {
         bool is_authenticated();
+        void set_unauthenticated();
         std::expected<void, Error> send_auth();
         std::expected<void, Error> send_auth(SOCKET socket);
     }
@@ -56,6 +57,10 @@ namespace net {
         std::expected<void, Error> register_key_event_callback();
 
         bool should_retransmit_input();
+    }
+
+    namespace heartbeat {
+        void send_heartbeat();
     }
 
     namespace packet_handling {
