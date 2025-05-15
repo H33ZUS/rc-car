@@ -1,7 +1,7 @@
 #ifndef RADAR_LOGIC
 #define RADAR_LOGIC
 
-#include "Imgui.h"
+#include "imgui.h"
 #include "network/custom-protocol.h"
 
 namespace radar {
