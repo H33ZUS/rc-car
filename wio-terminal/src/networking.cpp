@@ -8,6 +8,7 @@
 #include "input-handler.h"
 #include "rpcWiFi.h"
 #include "WiFiUdp.h"
+#include "speed-mode-handler.h"
 
 // 10x the size of the biggest supported udp packet, placeholder
 #define MAX_PACKET_SIZE 50
@@ -125,6 +126,12 @@ namespace net {
         }
     }
 
+    namespace speed_mode {
+        void process_speed_mode_data(SpeedModeData speed_mode_data) {
+            speed_mode_handler::process_speed_mode_data(speed_mode_data);
+        }
+    }
+
     namespace latency {
         static uint8_t packet_counter = 0;
 
@@ -205,6 +212,21 @@ namespace net {
                         input::process_input_data(packet->input_data);
                     } else {
                         Serial.printf("Failed to read input header. Discarding.\n");
+                        return;
+                    }
+                    break;
+                }
+                case DataType::SpeedModeSwitch: {
+                    SpeedModePacket *packet = (SpeedModePacket*)(buffer);
+                    if (packet_size != sizeof(SpeedModePacket)) {
+                        Serial.printf("Packet size does not match speed mode data. %i/%i\n", packet_size, sizeof(SpeedModePacket));
+                        return;
+                    }
+
+                    if (read_bytes > 0) {
+                        speed_mode::process_speed_mode_data((SpeedModeData)packet->speed_mode_data);
+                    } else {
+                        Serial.printf("Failed to read speed mode data. Discarding.\n");
                         return;
                     }
                     break;
