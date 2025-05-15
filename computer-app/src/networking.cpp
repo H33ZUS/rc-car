@@ -257,10 +257,22 @@ namespace net {
         bool should_retransmit_input() {
             auto elapsed_millis = timer::duration_millis(last_send, timer::now());
 
-            // The arduino currently processes a packet every 2-3ms, Emitting IR takes 110ms -
-            // so too many packages will build up a queue
-            const int retransmit_delay = 50;
+            // From iterative testing, 10ms re-sends makes lost packets unnoticeable to the user in most cases
+            const int retransmit_delay = 10;
             return elapsed_millis > retransmit_delay;
+        }
+    }
+
+    namespace latency {
+        static uint64_t total_packets = 0;
+        static uint64_t total_time = 0;
+
+        int get_avg_input_latency() {
+            if (total_packets && total_time) {
+                return (total_time / total_packets);
+            } else {
+                return 0;
+            }
         }
     }
 
@@ -331,6 +343,12 @@ namespace net {
                             internal::is_authenticated = true;
                         }
 
+                        break;
+                    }
+                    case DataType::TimestampSync: {
+                        // Roundtrip latency, half it to get the one way latency
+                        latency::total_time += (timer::now_ms() - packet_header->timestamp) / 2;
+                        latency::total_packets += 1;
                         break;
                     }
                     case DataType::UltrasonicSensor: {
