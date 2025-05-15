@@ -49,6 +49,7 @@ namespace net {
 
     namespace auth {
         bool is_authenticated();
+        void set_unauthenticated();
         std::expected<void, Error> send_auth();
         std::expected<void, Error> send_auth(SOCKET socket);
     }
@@ -63,6 +64,9 @@ namespace net {
         bool should_retransmit_input();
     }
 
+    namespace heartbeat {
+        void send_heartbeat();
+    }
     namespace latency {
         int get_avg_input_latency();
     }

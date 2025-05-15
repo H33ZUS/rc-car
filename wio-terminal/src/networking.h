@@ -15,6 +15,11 @@ namespace net {
   bool init(const char* ssid, const char* password, int listen_port);
   void process_incoming_packets();
 
+  namespace heartbeat {
+    // Returns the time of the last heartbeat
+    unsigned long get_last_heartbeat();
+  }
+
   namespace sensor {
     void send_data(const ultrasonic::Data& data);
   }
@@ -24,6 +29,10 @@ namespace net {
     IPAddress get_local_ipv4();
     net::Data get_wifi_strength();
     void process_wifi_data();
+  }
+
+  namespace auth {
+    void set_unauthenticated();
   }
 }
 

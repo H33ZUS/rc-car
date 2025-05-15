@@ -2,6 +2,7 @@
 #include "input-handler.h"
 #include "timer.h"
 #include "data-bridge.h"
+#include "heartbeat.h"
 
 #include <cstring>
 #include <print>
@@ -189,6 +190,10 @@ namespace net {
           return internal::is_authenticated;
         }
 
+        void set_unauthenticated() {
+          internal::is_authenticated = false;
+        }
+
         std::expected<void, Error> send_auth(SOCKET socket) {
             AuthHeader auth_header = { KEY_AUTH };
             AuthPacket packet = custom_prot::construct_auth_packet(auth_header);
@@ -289,6 +294,17 @@ namespace net {
         }
     }
 
+    namespace heartbeat {
+        void send_heartbeat() {
+            HeartbeatPacket packet = custom_prot::construct_heartbeat_packet();
+            auto result = transport::send_data(internal::active_socket, (SOCKET_BUFFER*)(&packet), sizeof(packet));
+
+            if (!result){
+                std::println("Failed to send");
+            }
+        }
+    }
+
     namespace latency {
         static uint64_t total_packets = 0;
         static uint64_t total_time = 0;
@@ -353,6 +369,7 @@ namespace net {
                     return std::unexpected(Error::InvalidInput);
                 }
 
+
                 switch(packet_header->type) {
                     case DataType::Authentication: {
                         AuthPacket *packet = (AuthPacket*)(buffer);
@@ -371,12 +388,14 @@ namespace net {
 
                         break;
                     }
+
                     case DataType::TimestampSync: {
                         // Roundtrip latency, half it to get the one way latency
                         latency::total_time += (timer::now_ms() - packet_header->timestamp) / 2;
                         latency::total_packets += 1;
                         break;
                     }
+                    
                     case DataType::UltrasonicSensor: {
                         UltrasonicPacket *packet = (UltrasonicPacket*)(buffer);
                         if (packet_bytes < sizeof(UltrasonicPacket)) {
@@ -387,6 +406,12 @@ namespace net {
                         data_bridge::receive::ultrasonic_data(data);
                         break;
                     }
+
+                    case DataType::Heartbeat: {
+                        heartbeat_header::update_last_response();
+                        break;
+                    }
+
                     case DataType::Wifi: {
                         WifiPacket *packet = (WifiPacket*)(buffer);
                         if (packet_bytes < sizeof(WifiPacket)) {

@@ -54,6 +54,14 @@ void loop() {
     lcd::write_label_screen(F("Right:"), BOOL_TO_STR(input_state.right));
     #endif // DEBUG
 
+    static bool prev_state = false;
+    bool is_connected = (millis() - net::heartbeat::get_last_heartbeat()) < 1000;
+
+    if (is_connected != prev_state && !is_connected) { // Lost connection
+        input_handler::clear_input();
+        net::auth::set_unauthenticated();
+    }
+
     // When did we send the last time
     static unsigned long last_ir_send = 0;
     // ms between ir emits
@@ -114,3 +122,4 @@ void loop() {
     lcd::reset_drawing_offsets();
     yield();
 }
+

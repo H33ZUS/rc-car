@@ -10,14 +10,18 @@
 #include "WiFiUdp.h"
 #include "speed-mode-handler.h"
 
+
 // 10x the size of the biggest supported udp packet, placeholder
 #define MAX_PACKET_SIZE 50
+
+static unsigned long last_heartbeat_time = 0;
 
 namespace net {
     namespace internal {
         WiFiUDP udp;
         IPAddress client_ip = INADDR_NONE;
         uint16_t client_port = 0;
+
 
         void discard_bytes(size_t num_bytes) {
             while (num_bytes > 0) {
@@ -139,6 +143,11 @@ namespace net {
             send_auth(KEY_INVALID_RESPONSE, internal::client_ip, internal::client_port);
           }
         }
+
+        void set_unauthenticated() {
+            internal::client_ip = INADDR_NONE;
+            internal::client_port = 0;
+        }
     }
 
     namespace input {
@@ -177,6 +186,22 @@ namespace net {
         int status = internal::udp.begin(listen_port);
 
         return status != 0;
+    }
+
+    namespace heartbeat {
+        void set_last_received(unsigned long time) {
+            last_heartbeat_time = time;
+        }
+
+        unsigned long get_last_heartbeat() {
+            return last_heartbeat_time;
+        }
+
+        void send_confirmation() {
+            PacketHeader response;
+            response.type = DataType::Heartbeat;
+            internal::send_data(&response, sizeof(response), internal::client_ip, internal::client_port);
+        }
     }
 
     void process_incoming_packets() {
@@ -237,6 +262,13 @@ namespace net {
                     }
                     break;
                 }
+
+                case DataType::Heartbeat: {
+                    heartbeat::set_last_received(millis());
+                    heartbeat::send_confirmation();
+                    break;
+                }
+
                 case DataType::SpeedModeSwitch: {
                     SpeedModePacket *packet = (SpeedModePacket*)(buffer);
                     if (packet_size != sizeof(SpeedModePacket)) {

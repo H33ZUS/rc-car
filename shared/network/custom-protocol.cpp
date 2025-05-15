@@ -95,6 +95,12 @@ UltrasonicSensorData custom_prot::ultrasonic_to_net_order(UltrasonicSensorData s
   return custom_prot::ultrasonic_to_host_order(sensor_data);
 }
 
+HeartbeatPacket custom_prot::construct_heartbeat_packet(){
+  HeartbeatPacket packet = { };
+  packet.packet_header.type = DataType::Heartbeat;
+  return packet;
+}
+
 WifiData custom_prot::wifi_to_host_order(WifiData wifi_data) {
   WifiData data = wifi_data;
   data.dbm = net_utils::ntohl(data.dbm);
@@ -104,3 +110,4 @@ WifiData custom_prot::wifi_to_host_order(WifiData wifi_data) {
 WifiData custom_prot::wifi_to_net_order(WifiData wifi_data) {
   return custom_prot::wifi_to_host_order(wifi_data);
 }
+

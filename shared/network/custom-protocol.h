@@ -11,9 +11,11 @@ typedef enum _DataType {
     Input = 0,
     Authentication = 1,
     UltrasonicSensor = 2,
-    TimestampSync = 3,
-    SpeedModeSwitch = 4,
-    Wifi = 5,
+    Heartbeat = 3,
+    TimestampSync = 4,
+    SpeedModeSwitch = 5,
+    Wifi = 6,
+
 } DataType;
 
 typedef struct _PacketHeader {
@@ -66,6 +68,10 @@ struct UltrasonicPacket {
   UltrasonicSensorData sensor_data;
 };
 
+struct HeartbeatPacket {
+  PacketHeader packet_header;
+};
+
 struct SpeedModePacket {
   PacketHeader packet_header;
   uint8_t speed_mode_data;
@@ -91,8 +97,10 @@ namespace custom_prot {
   UltrasonicSensorData ultrasonic_to_host_order(UltrasonicSensorData sensor_data);
   UltrasonicSensorData ultrasonic_to_net_order(UltrasonicSensorData sensor_data);
 
+  HeartbeatPacket construct_heartbeat_packet();
   WifiData wifi_to_host_order(WifiData wifi_data);
   WifiData wifi_to_net_order(WifiData wifi_data);
+
 }
 
 #endif

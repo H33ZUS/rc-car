@@ -11,6 +11,11 @@
 #include <cstdlib>
 #include <print>
 
+#include "heartbeat.h"
+
+
+
+
 
 // Main code
 int main(int argc, char** argv) {
@@ -72,9 +77,21 @@ int main(int argc, char** argv) {
             }
         }
 
+        // send heartbeat
+        static auto last_heartbeat_send = timer::now();
+        if (timer::duration_millis(last_heartbeat_send, timer::now()) > 300){
+            last_heartbeat_send = timer::now();
+            net::heartbeat::send_heartbeat();
+        }
+        
+        if (!heartbeat_header::is_connection_alive()) {
+            net::auth::set_unauthenticated();
+        }
+
         auto processing_result = net::packet_handling::process_packets(socket);
         if (!processing_result) {
             std::println("Failed to process packet. Err: {}", net::error::to_string(processing_result.error()));
+
         }
 
         // If the window is minimized we don't want to render at the normal framerate
@@ -169,6 +186,7 @@ int main(int argc, char** argv) {
         // Renders the frame
         window::rendering::end_frame();
     }
+    
 
     // Cleanup all the graphical resources before exit
     window::cleanup();
@@ -178,3 +196,4 @@ int main(int argc, char** argv) {
 
     return 0;
 }
+
