@@ -262,9 +262,8 @@ namespace net {
         bool should_retransmit_input() {
             auto elapsed_millis = timer::duration_millis(last_send, timer::now());
 
-            // The arduino currently processes a packet every 2-3ms, Emitting IR takes 110ms -
-            // so too many packages will build up a queue
-            const int retransmit_delay = 50;
+            // From iterative testing, 10ms re-sends makes lost packets unnoticeable to the user in most cases
+            const int retransmit_delay = 10;
             return elapsed_millis > retransmit_delay;
         }
     }
@@ -277,6 +276,19 @@ namespace net {
 
             if (!result){
                 std::println("Failed to send");
+            }
+        }
+    }
+
+    namespace latency {
+        static uint64_t total_packets = 0;
+        static uint64_t total_time = 0;
+
+        int get_avg_input_latency() {
+            if (total_packets && total_time) {
+                return (total_time / total_packets);
+            } else {
+                return 0;
             }
         }
     }
@@ -351,6 +363,14 @@ namespace net {
 
                         break;
                     }
+
+                    case DataType::TimestampSync: {
+                        // Roundtrip latency, half it to get the one way latency
+                        latency::total_time += (timer::now_ms() - packet_header->timestamp) / 2;
+                        latency::total_packets += 1;
+                        break;
+                    }
+                    
                     case DataType::UltrasonicSensor: {
                         UltrasonicPacket *packet = (UltrasonicPacket*)(buffer);
                         if (packet_bytes < sizeof(UltrasonicPacket)) {
@@ -361,11 +381,24 @@ namespace net {
                         data_bridge::receive::ultrasonic_data(data);
                         break;
                     }
+
                     case DataType::Heartbeat: {
                         std::println("Recieved heartbeat confirmation from Wio terminal");
                         heartbeat_header::update_last_response();
                         break;
                     }
+
+                    case DataType::Wifi: {
+                        WifiPacket *packet = (WifiPacket*)(buffer);
+                        if (packet_bytes < sizeof(WifiPacket)) {
+                            std::println("Remaining bytes are smaller than auth packet {}/{}", packet_bytes, sizeof(UltrasonicPacket));
+                            return std::unexpected(Error::PartialRead);
+                        }
+                        WifiData data = custom_prot::wifi_to_host_order(packet->wifi_data);
+                        data_bridge::receive::dbm_data(data);
+                        break;
+                    }
+                    
                     default:
                         std::println("Encountered unrecognized data type {}", packet_header->type);
                         return std::unexpected(Error::InvalidPacketType);

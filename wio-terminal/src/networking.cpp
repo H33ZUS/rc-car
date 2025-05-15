@@ -36,12 +36,12 @@ namespace net {
 
         size_t send_data(const void* data, size_t len, IPAddress ip, uint16_t port) {
             if (!data) {
-                Serial.printf("Unable to send data, passed data was a nullptr");
+                Serial.printf("Unable to send data, passed data was a nullptr\n");
                 return 0;
             }
 
             if (!port || ip == INADDR_NONE) {
-                Serial.printf("Unable to send data, invalid address:port passed");
+                Serial.printf("Unable to send data, invalid address:port passed\n");
                 return 0;
             }
 
@@ -98,7 +98,28 @@ namespace net {
         IPAddress get_local_ipv4() {
             return WiFi.localIP();
         }
-    }
+        
+        Data get_wifi_strength() {
+            net::Data data = { };
+            data.dbm = WiFi.RSSI();
+            return data;
+        }
+
+        void send_wifi_strength(const net::Data& data) {
+            WifiData wifi_data = { };
+            wifi_data.dbm = data.dbm;
+
+            WifiPacket net_data = custom_prot::construct_wifi_packet(wifi_data);
+            net_data.wifi_data = custom_prot::wifi_to_net_order(net_data.wifi_data);
+            internal::send_data(&net_data, sizeof(net_data), internal::client_ip, internal::client_port);
+        }
+
+        void process_wifi_data() {
+            Data data = get_wifi_strength();
+            send_wifi_strength(data);
+        }
+            
+        }
 
     namespace auth {
         void send_auth(uint64_t key, IPAddress ip, uint16_t port) {
@@ -131,6 +152,24 @@ namespace net {
     namespace input {
         void process_input_data(InputData input_data) {
             input_handler::process_input_data(input_data);
+        }
+    }
+
+    namespace latency {
+        static uint8_t packet_counter = 0;
+
+        void handle_header(PacketHeader* packet_header) {
+            // How many packets should pass between echoing back the header
+            static const int echo_spacing = 10;
+            packet_counter++;
+            // Echo back the packet header to the client with a modified type
+            // Leave timestamp untouched as we pass the client roundtrip time
+            if (packet_counter == echo_spacing) {
+                // Reset counter (avoid overflow)
+                packet_counter = 0;
+                packet_header->type = TimestampSync;
+                net::internal::send_data(packet_header, sizeof(PacketHeader), internal::client_ip, internal::client_port);
+            }
         }
     }
     
@@ -206,6 +245,9 @@ namespace net {
                     }
 
                     if (read_bytes > 0) {
+                        // Echoes back packet header to client if criteria are met
+                        latency::handle_header(packet_header);
+
                         input::process_input_data(packet->input_data);
                     } else {
                         Serial.printf("Failed to read input header. Discarding.\n");

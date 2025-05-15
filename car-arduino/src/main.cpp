@@ -1,7 +1,6 @@
-
-#include <IRremote.h>
-
 #include "Arduino.h"
+
+#include "ir-interface.h"
 
 #define PIN_SERVO			2
 
@@ -32,6 +31,14 @@
 #define MEDIUM_MODE 1
 #define FAST_MODE 2
 
+enum Directions {
+  Stop = -1,
+  Forward = 0,
+  Backward = 1,
+  Left = 2,
+  Right = 3,
+};
+
 //#define DEBUG
 
 int currentMode = MEDIUM_MODE;
@@ -49,84 +56,61 @@ void setMode(int mode);
 void resetCarAction();
 
 //define key, the code can not be changed.
-#define IR_REMOTE_KEYCODE_UP      0xFF02FD
-#define IR_REMOTE_KEYCODE_DOWN    0xFF9867
-#define IR_REMOTE_KEYCODE_LEFT    0xFFE01F
-#define IR_REMOTE_KEYCODE_RIGHT   0xFF906F
-#define IR_REMOTE_KEYCODE_MODE    0xFFA857
-
 #define IR_UPDATE_TIMEOUT     120
 //#define IR_CAR_SPEED          180
 
-IRrecv irrecv(PIN_IRREMOTE_RECV);
-decode_results results;
 u32 currentKeyCode, lastKeyCode;
 bool isStopFromIR = false;
 u32 lastIRUpdateTime = 0;
 
 void setup() {
+  ir_protocol::init_recv_pin(PIN_IRREMOTE_RECV);
   Serial.begin(9600);
-  irrecv.enableIRIn(); // Start the receiver
+
   pinsSetup(); // Initialize pins
 }
 
 void loop() {
-  if (irrecv.decode(&results)) {
-    //Serial.print("Decode data: ");
-    //Serial.println(results.value);
+  uint16_t data = 0;
+  if (ir_protocol::decode_data(&data)) {
     isStopFromIR = false;
-    currentKeyCode = results.value;
-    if (currentKeyCode != 0xFFFFFFFF) {
+    currentKeyCode = data;
+
+    // Repeat codes are just a shorthand for prev signal
+    if (currentKeyCode != DEC_REPEAT_CODE) {
       lastKeyCode = currentKeyCode;
     }
-    //Records the time that an input was given, where '4294967295' is the data that gets sent if
-    //an input is held in. An integer will be sent at the intitial press that corresponds to an inputted direction
-    //that is different from the '4294967295'.
-    if (currentKeyCode != 4294967295) {
-      pressTime = millis();
-      Serial.print("Time: ");
-      Serial.println(pressTime);
+
+    // If the mode bit is set then we are just adjusting speed mode
+    if (lastKeyCode & IR_FLAG_MODE) {
+      if (lastKeyCode & IR_FLAG_SLOW) {
+        setMode(SLOW_MODE);
+      } else if (lastKeyCode & IR_FLAG_MEDIUM) {
+        setMode(MEDIUM_MODE);
+      } else if (lastKeyCode & IR_FLAG_FAST) {
+        setMode(FAST_MODE);
+      }
+    } else {
+      if (lastKeyCode & IR_FLAG_FORWARD) {
+        motorRun(Directions::Forward);
+      } else if (lastKeyCode & IR_FLAG_DOWN) {
+        motorRun(Directions::Backward);
+      } else if (lastKeyCode & IR_FLAG_LEFT) {
+        motorRun(Directions::Left);
+      } else if (lastKeyCode & IR_FLAG_RIGHT) {
+        motorRun(Directions::Right);
+      }
     }
 
-    switch (lastKeyCode) {
-      case IR_REMOTE_KEYCODE_UP:
-        motorRun(0); //move forward
-        break;
+    ir_protocol::resume_recv(); // Receive the next value
 
-      case IR_REMOTE_KEYCODE_DOWN:
-        motorRun(1); //move back
-        break;
-
-      case IR_REMOTE_KEYCODE_LEFT:
-        motorRun(2); //move left
-        break;
-
-      case IR_REMOTE_KEYCODE_RIGHT:
-        motorRun(3);  //turn right
-        break;
-
-      case IR_REMOTE_KEYCODE_MODE: //switch mode
-        if (currentMode == SLOW_MODE){
-            Serial.println("Mode: Medium.");
-          setMode(MEDIUM_MODE);
-        } else if ( currentMode == MEDIUM_MODE){
-          Serial.println("Mode: Fast.");
-          setMode(FAST_MODE);
-        } else {
-          Serial.println("Mode: Slow.");
-          setMode(SLOW_MODE);
-        }  
-        break;
-    }
-
-    irrecv.resume(); // receive the next value
     lastIRUpdateTime = millis(); //write down current time
   }
   else {
     if (millis() - lastIRUpdateTime > IR_UPDATE_TIMEOUT) {
       if (!isStopFromIR) {
         isStopFromIR = true;
-        motorRun(-1);
+        motorRun(Directions::Stop);
       }
       lastIRUpdateTime = millis();
     }
@@ -156,104 +140,81 @@ void motorRun(int direction) {
   unsigned long delta = millis() - pressTime;
   float coef = (float)delta / (float)max_time;
 
-  //the acceleration period, set by comparing time of initial input press and current time
-  if (delta < max_time){
-    accelerate = true;
-  }
-  else {
-    accelerate = false;
-  }
-
   //speed modes, sets the max speed for the car depending on mode
   switch (currentMode){
     case SLOW_MODE:
-        speedl = speedr = 90;
-      break;
+    speedl = speedr = 90;
+    break;
 
     case MEDIUM_MODE:
     speedl = speedr = 150;
-      break;
+    break;
 
     case FAST_MODE:
     speedl = speedr = 254;
-      break;
+    break;
   }
 
-  //directional cases, front(0), back(1), left(2), right(3), case -1 is stop/motors off
+  //the acceleration period, set by comparing time of initial input press and current time
+  if (delta < max_time){
+    speedr = speedl *= coef;
+  }
+
+  if (speedr > 0 && speedr < 90){
+    speedr = speedl = 90;
+  }
+
+  //increase speed in turns when in slow mode as it requires more power to do them smoothly
+  if (currentMode == SLOW_MODE && (direction == Directions::Right || direction == Directions::Left)) {
+    speedl = speedr = 150;
+  }
+
+  //directional assignments, dirL = 0 means left wheels forward, dirR = 0 means right wheels backward,
+  //dirL = 1 and dirR = 1 means the reverse direction
   switch (direction){
-    case -1:
+    case Directions::Stop:
+    //stops the car, no dirL/R needed
     speedl = speedr = 0;
     break;
 
-    case 0:
-    if (accelerate){
-      speedr = speedl *= coef;
-    }
-    if (speedr > 0 && speedr < 90){
-      speedr = speedl = 90;
-    }
-    dirL = 0; dirR = 1;
+    case Directions::Forward:
+    dirL = 0, dirR = 1;
     break;
 
-    case 1:
-    if (accelerate){
-      speedl = speedr = (speedr * coef) - 255;
-    }
-    if (speedr >= -255 && speedr < -165){
-      speedl = speedr = -165;
-    }
-    dirL = 1; dirR = 0;
+    case Directions::Backward:
+    dirL = 1, dirR = 0;
     break;
 
-    case 2:
-    //slow mode requires more power in turns
-    if (currentMode == SLOW_MODE){
-      speedl = speedr = 150;
-    }
-    if (accelerate){
-      speedl = (speedl * coef) -255;
-      speedr *= coef;
-    }
-    if (speedr > 0 && speedr < 90){
-      speedr = 90;
-    }
-    if (speedl >= -255 && speedl < -165){
-      speedl = -165;
-    }
-    dirL = 1; dirR = 1;
+    case Directions::Left:
+    dirL = dirR = 1;
     break;
 
-    case 3:
-    if (currentMode == SLOW_MODE){
-      speedl = speedr = 150;
-    }
-    if (accelerate){
-      speedr = (speedr * coef) -255;
-      speedl *= coef;
-    }
-    if (speedl > 0 && speedl < 90){
-      speedl = 90;
-    }
-    if (speedr >= -255 && speedr < -165){
-      speedr = -165;
-    }
-    dirL = 0; dirR = 0;
+    case Directions::Right:
+    dirL = dirR = 0;
     break;
   }
 
-  speedl = constrain(speedl, -255, 255);
-  speedr = constrain(speedr, -255, 255);
+  speedl = constrain(speedl, 0, 255);
+  speedr = constrain(speedr, 0, 255);
   
   if (abs(speedl) < MOTOR_PWM_DEAD && abs(speedr) < MOTOR_PWM_DEAD) {
       speedl = 0;
       speedr = 0;
   }
 
+  if (direction == -1){
+    speedl = speedr = 0;
+  }
+
   //print speeds for debugging
-  #if DEBUG
+  #ifdef DEBUG
   Serial.print(speedl);
   Serial.print(" : ");
-  Serial.println(speedr);
+  Serial.print(speedr);
+  Serial.print(" : ");
+  Serial.print(dirL);
+  Serial.print(" : ");
+  Serial.println(dirR);
   #endif //DEBUG
 
   digitalWrite(PIN_DIRECTION_LEFT, dirL);

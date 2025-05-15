@@ -1,3 +1,6 @@
+#ifndef NETWORKING_H
+#define NETWORKING_H
+
 #include <network/custom-protocol.h>
 #include "input-handler.h"
 
@@ -62,8 +65,13 @@ namespace net {
     namespace heartbeat {
         void send_heartbeat();
     }
+    namespace latency {
+        int get_avg_input_latency();
+    }
 
     namespace packet_handling {
         std::expected<void, Error> process_packets(SOCKET socket);
     }
 }
+
+#endif // NETWORKING_H
