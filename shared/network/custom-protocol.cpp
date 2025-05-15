@@ -50,6 +50,17 @@ UltrasonicPacket custom_prot::construct_ultrasonic_packet(UltrasonicSensorData s
   return ultrasonic_packet;
 }
 
+SpeedModePacket custom_prot::construct_speed_mode_packet(SpeedModeData speed_mode_data) {
+  SpeedModePacket speed_mode_packet = { };
+  PacketHeader packet_header = construct_packet_header(DataType::SpeedModeSwitch);
+
+  packet_header.type = DataType::SpeedModeSwitch;
+  speed_mode_packet.packet_header = packet_header;
+  speed_mode_packet.speed_mode_data = speed_mode_data;
+
+  return speed_mode_packet;
+}
+
 WifiPacket custom_prot::construct_wifi_packet(WifiData wifi_data) {
   WifiPacket wifi_packet = { };
   PacketHeader packet_header = { };
