@@ -31,16 +31,6 @@ void setup() {
 
 void loop() {
     net::process_incoming_packets();
-    net::update_connection_status();
-
-    static bool was_connected = false;
-
-    bool is_connected = net::is_client_connected();
-
-    if (is_connected != was_connected){
-        Serial.println(is_connected ? "Client connected" : "Client disconnected");
-        was_connected = is_connected;
-    }
 
     #ifdef DEBUG
     lcd::write_label_screen(F("IP Address:"), net::wifi::get_local_ipv4().toString().c_str());
@@ -55,25 +45,27 @@ void loop() {
     lcd::write_label_screen(F("Right:"), BOOL_TO_STR(input_state.right));
     #endif // DEBUG    
 
+    static bool prev_state = false;
+    bool is_connected = (millis() - net::heartbeat::get_last_heartbeat()) < 1000;
 
-
-    if (is_connected){
-
-        if (input_state.forward) {
-            ir_emitter::emit_forward();
-    }
-        if (input_state.backward) {
-            ir_emitter::emit_backward();
-    }
-        if (input_state.left) {
-            ir_emitter::emit_left();
-    }
-        if (input_state.right) {
-            ir_emitter::emit_right();
+    if (is_connected != prev_state && !is_connected) { // Lost connection
+        input_handler::clear_input();
+        net::auth::set_unauthenticated();
     }
 
+    if (input_state.forward) {
+        ir_emitter::emit_forward();
     }
-   
+    if (input_state.backward) {
+        ir_emitter::emit_backward();
+    }
+    if (input_state.left) {
+        ir_emitter::emit_left();
+    }
+    if (input_state.right) {
+        ir_emitter::emit_right();
+    }
+
     static int last_send = millis();
     if (millis()-last_send > 100){
         last_send = millis();

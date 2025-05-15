@@ -153,21 +153,6 @@ int main(int argc, char** argv) {
                 ImGui::PopStyleColor();
             }
 
-            if (!heartbeat_header::is_connection_alive()) {
-                ImGui::OpenPopup("Connection Lost");
-                
-                if (ImGui::BeginPopupModal("Connection Lost", nullptr, ImGuiWindowFlags_AlwaysAutoResize)){
-                    ImGui::Text("Lost connection to Wio terminal");
-                    ImGui::Text("Please check your network connection");
-
-                    if (ImGui::Button("Ok", ImVec2(120, 0))){
-                        ImGui::CloseCurrentPopup();
-                    }
-                    ImGui::EndPopup();
-                }
-
-            }
-
             ImGui::Separator();
             ImGui::Text("Speed Mode:");
             ImGui::RadioButton("Slow", &speed_mode, 0);

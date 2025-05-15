@@ -15,6 +15,8 @@ namespace input_handler {
   void process_input_data(const InputData& input_data);
  
   const InputState& get_state();
+
+  void clear_input();
 }
 
 #endif
