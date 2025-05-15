@@ -5,6 +5,7 @@
 #include "radar-logic.h"
 #include "network-initialization.h"
 
+#include "color.h"
 #include "imgui.h"
 #include <cstdint>
 #include <cstdlib>
