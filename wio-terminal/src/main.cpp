@@ -15,8 +15,8 @@ TFT_eSPI tft;
 
 static bool good_connection, ok_connection, bad_connection;
 
-#define WIFI_SSID "Nonchalant"
-#define WIFI_PASSWORD "hejhejhejdådådå"
+#define WIFI_SSID ""
+#define WIFI_PASSWORD ""
 
 #define UDP_PORT 11000
 
