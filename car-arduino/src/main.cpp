@@ -1,5 +1,6 @@
 #include "Arduino.h"
 
+#include "ir-dec.h"
 #include "ir-interface.h"
 
 #define PIN_SERVO			2
@@ -31,12 +32,20 @@
 #define MEDIUM_MODE 1
 #define FAST_MODE 2
 
+#define SLOW_SPEED 100
+#define MEDIUM_SPEED 150
+#define FAST_SPEED 254
+
 enum Directions {
   Stop = -1,
   Forward = 0,
   Backward = 1,
   Left = 2,
   Right = 3,
+  ForwardLeft = 4,
+  ForwardRight = 5,
+  BackwardLeft = 6,
+  BackwardRight = 7,
 };
 
 //#define DEBUG
@@ -51,13 +60,13 @@ int dirR = 0; int dirL = 0;
 bool accelerate;
 
 void pinsSetup();
-void motorRun(int speedMode);
+void motorRun(int direction);
+void applyMotorRun(int speedR, int speedl, int8_t dirL, int8_t dirR);
 void setMode(int mode);
 void resetCarAction();
 
-//define key, the code can not be changed.
 #define IR_UPDATE_TIMEOUT     120
-//#define IR_CAR_SPEED          180
+#define IR_CAR_SPEED          180
 
 u32 currentKeyCode, lastKeyCode;
 bool isStopFromIR = false;
@@ -68,6 +77,31 @@ void setup() {
   Serial.begin(9600);
 
   pinsSetup(); // Initialize pins
+}
+
+Directions determineDirection(int lastKeyCode) {
+    if (lastKeyCode & IR_FLAG_FORWARD) {
+        if (lastKeyCode & IR_FLAG_RIGHT) {
+            return Directions::ForwardRight;
+        } else if (lastKeyCode & IR_FLAG_LEFT) {
+            return Directions::ForwardLeft;
+        } else {
+            return Directions::Forward;
+        }
+    } else if (lastKeyCode & IR_FLAG_DOWN) {
+        if (lastKeyCode & IR_FLAG_RIGHT) {
+            return Directions::BackwardRight;
+        } else if (lastKeyCode & IR_FLAG_LEFT) {
+            return Directions::BackwardLeft;
+        } else {
+            return Directions::Backward;
+        }
+    } else if (lastKeyCode & IR_FLAG_LEFT) {
+        return Directions::Left;
+    } else if (lastKeyCode & IR_FLAG_RIGHT) {
+        return Directions::Right;
+    }
+    return Directions::Stop;
 }
 
 void loop() {
@@ -91,15 +125,7 @@ void loop() {
         setMode(FAST_MODE);
       }
     } else {
-      if (lastKeyCode & IR_FLAG_FORWARD) {
-        motorRun(Directions::Forward);
-      } else if (lastKeyCode & IR_FLAG_DOWN) {
-        motorRun(Directions::Backward);
-      } else if (lastKeyCode & IR_FLAG_LEFT) {
-        motorRun(Directions::Left);
-      } else if (lastKeyCode & IR_FLAG_RIGHT) {
-        motorRun(Directions::Right);
-      }
+      motorRun(determineDirection(lastKeyCode));
     }
 
     ir_protocol::resume_recv(); // Receive the next value
@@ -135,38 +161,50 @@ void pinsSetup() {
 	pinMode(PIN_TRACKING_CENTER, INPUT); 
 }
 
-void motorRun(int direction) {
-  unsigned long max_time = 500;
-  unsigned long delta = millis() - pressTime;
-  float coef = (float)delta / (float)max_time;
-
-  //speed modes, sets the max speed for the car depending on mode
-  switch (currentMode){
+int getSpeedForMode(int mode) {
+  switch (mode) {
     case SLOW_MODE:
-    speedl = speedr = 90;
-    break;
-
+      return SLOW_SPEED;
     case MEDIUM_MODE:
-    speedl = speedr = 150;
-    break;
-
+      return MEDIUM_SPEED;
     case FAST_MODE:
-    speedl = speedr = 254;
-    break;
+      return FAST_SPEED;
+    default:
+      Serial.print("Invalid mode passed to getSpeedForMode. Value: ");
+      Serial.println(mode);
+      return 0;
   }
+}
 
+void applySmoothedAcceleration(int &speedr, int &speedl) {
+  // The amount of ms before reaching top speed
+  static const unsigned long max_time = 500;
+  // Total time that the keypress was held
+  const unsigned long delta = millis() - pressTime;
+  // Calculates the % of target force that should be applied
+  const float coef = (float)delta / (float)max_time;
+  
   //the acceleration period, set by comparing time of initial input press and current time
   if (delta < max_time){
     speedr = speedl *= coef;
   }
 
-  if (speedr > 0 && speedr < 90){
-    speedr = speedl = 90;
+  // If the speed is too low the car won't move
+  if (speedr > 0 && speedr < SLOW_SPEED){
+    speedr = speedl = SLOW_SPEED;
   }
+}
+
+void motorRun(int direction) {
+  //speed modes, sets the max speed for the car depending on mode
+  speedl = speedr = getSpeedForMode(currentMode);
+
+  // Smoothes out acceleration when 
+  applySmoothedAcceleration(speedr, speedl);
 
   //increase speed in turns when in slow mode as it requires more power to do them smoothly
   if (currentMode == SLOW_MODE && (direction == Directions::Right || direction == Directions::Left)) {
-    speedl = speedr = 150;
+    speedl = speedr = MEDIUM_SPEED;
   }
 
   //directional assignments, dirL = 0 means left wheels forward, dirR = 0 means right wheels backward,
@@ -185,25 +223,17 @@ void motorRun(int direction) {
     dirL = 1, dirR = 0;
     break;
 
+    case Directions::BackwardLeft:
+    case Directions::ForwardLeft:
     case Directions::Left:
     dirL = dirR = 1;
     break;
 
+    case Directions::BackwardRight:
+    case Directions::ForwardRight:
     case Directions::Right:
     dirL = dirR = 0;
     break;
-  }
-
-  speedl = constrain(speedl, 0, 255);
-  speedr = constrain(speedr, 0, 255);
-  
-  if (abs(speedl) < MOTOR_PWM_DEAD && abs(speedr) < MOTOR_PWM_DEAD) {
-      speedl = 0;
-      speedr = 0;
-  }
-
-  if (direction == -1){
-    speedl = speedr = 0;
   }
 
   //print speeds for debugging
@@ -217,12 +247,30 @@ void motorRun(int direction) {
   Serial.println(dirR);
   #endif //DEBUG
 
+  applyMotorRun(speedr, speedl, dirL, dirR);
+}
+
+// Applies the values to the motors with some sanity checks
+void applyMotorRun(int speedR, int speedl, int8_t dirL, int8_t dirR) {
+  // Threshold for too low power to have any effect
+  if (speedl < MOTOR_PWM_DEAD && speedr < MOTOR_PWM_DEAD) {
+      speedl = 0;
+      speedr = 0;
+  }
+
+  // The motors only go from 0-255
+  speedl = constrain(speedl, 0, 255);
+  speedr = constrain(speedr, 0, 255);
+
+  // Set direction
   digitalWrite(PIN_DIRECTION_LEFT, dirL);
   digitalWrite(PIN_DIRECTION_RIGHT, dirR);
+
+  // Write motor speed 
   analogWrite(PIN_MOTOR_PWM_LEFT, speedl);
   analogWrite(PIN_MOTOR_PWM_RIGHT, speedr);
 }
 
 void resetCarAction() {
-	motorRun(-1);
+	motorRun(Directions::Stop);
 }

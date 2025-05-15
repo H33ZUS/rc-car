@@ -42,7 +42,7 @@ void loop() {
     Serial.println(good_connection);
 
     #ifdef DEBUG
-    lcd::write_label_screen(F("IP Address:"), net::wifi::get_local_ipv4().toString().c_str());
+
     #endif // DEBUG
     
     input_handler::InputState input_state = input_handler::get_state();
