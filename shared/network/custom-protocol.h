@@ -37,12 +37,12 @@ struct UltrasonicSensorData {
   uint32_t right;
 };
 
-typedef enum _SpeedModeData {
+enum SpeedModeData {
   Slow,
   Medium,
   Fast,
   last,
-} SpeedModeData;
+};
 
 // Important to make sure we have no padding
 #pragma pack(push, 1)
@@ -63,7 +63,7 @@ struct UltrasonicPacket {
 
 struct SpeedModePacket {
   PacketHeader packet_header;
-  SpeedModeData speed_mode_data;
+  uint8_t speed_mode_data;
 };
 
 #pragma pack(pop)
