@@ -270,7 +270,6 @@ namespace net {
     }
 
     namespace heartbeat {
-
         void send_heartbeat() {
             HeartbeatPacket packet = custom_prot::construct_heartbeat_packet();
             auto result = transport::send_data(internal::active_socket, (SOCKET_BUFFER*)(&packet), sizeof(packet));
@@ -362,7 +361,6 @@ namespace net {
                         break;
                     }
                     case DataType::Heartbeat: {
-                        std::println("Recieved heartbeat confirmation from Wio terminal");
                         heartbeat_header::update_last_response();
                         break;
                     }

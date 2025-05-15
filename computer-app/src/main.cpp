@@ -104,7 +104,7 @@ int main(int argc, char** argv) {
 
         // send heartbeat
         static auto last_heartbeat_send = timer::now();
-        if (timer::duration_millis(last_heartbeat_send, timer::now()) > 1000){
+        if (timer::duration_millis(last_heartbeat_send, timer::now()) > 300){
             last_heartbeat_send = timer::now();
             net::heartbeat::send_heartbeat();
         }

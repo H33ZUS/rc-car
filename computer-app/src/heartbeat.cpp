@@ -12,9 +12,9 @@ namespace heartbeat_header {
 
     bool is_connection_alive(){
         if (timer::duration_millis(last_response, timer::now()) > TIMEOUT_MS) {
-            std::println("Connection to Wio terminal lost");
-            return true;
+            return false;
         } 
+        return true;
     }
 
     void update_last_response(){
