@@ -121,6 +121,11 @@ namespace net {
             send_auth(KEY_INVALID_RESPONSE, internal::client_ip, internal::client_port);
           }
         }
+
+        void set_unauthenticated() {
+            internal::client_ip = INADDR_NONE;
+            internal::client_port = 0;
+        }
     }
 
     namespace input {
@@ -137,42 +142,21 @@ namespace net {
         return status != 0;
     }
 
-    static bool client_connected = false;
+    namespace heartbeat {
+        void set_last_received(unsigned long time) {
+            last_heartbeat_time = time;
+        }
 
-    void set_last_heartbeat(unsigned long time){
-        last_heartbeat_time = time;
-    }
+        unsigned long get_last_heartbeat() {
+            return last_heartbeat_time;
+        }
 
-    unsigned long get_last_heartbeat(){
-        return last_heartbeat_time;
-    }
-
-    bool is_client_connected(){
-        return client_connected;
-    }
-
-    void update_connection_status() {
-        static unsigned long last_check = 0;
-        const unsigned long timeout = 1500;
-
-        if (millis() - last_check > 100){
-            last_check = millis();
-            bool currently_connected = (millis() - get_last_heartbeat() <= timeout);
-
-            if (currently_connected != is_client_connected()){
-                Serial.printf("Connection state changed: %s\n", currently_connected ? "Connected" : "Disconnected");
-            }
+        void send_confirmation() {
+            PacketHeader response;
+            response.type = DataType::Heartbeat;
+            internal::send_data(&response, sizeof(response), internal::client_ip, internal::client_port);
         }
     }
-
-
-    void send_heartbeat_confirmation(){
-        PacketHeader response;
-        response.type = DataType::Heartbeat;
-        internal::send_data(&response, sizeof(response), internal::client_ip, internal::client_port);
-    }
-
-
 
     void process_incoming_packets() {
         int packet_size = 0; 
@@ -230,10 +214,8 @@ namespace net {
                     break;
                 }
                 case DataType::Heartbeat: {
-                    set_last_heartbeat(millis());
-                    Serial.printf("Recieved Heartbeat. \n");
-
-                    send_heartbeat_confirmation();
+                    heartbeat::set_last_received(millis());
+                    heartbeat::send_confirmation();
                     break;
                 }
                 default:

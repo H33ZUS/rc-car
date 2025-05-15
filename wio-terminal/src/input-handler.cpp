@@ -16,4 +16,11 @@ namespace input_handler {
   const InputState& get_state() {
     return internal::current_state;
   }
+
+  void clear_input() {
+    internal::current_state.forward  = false;
+    internal::current_state.backward = false;
+    internal::current_state.left     = false;
+    internal::current_state.right    = false;
+  }
 }
