@@ -11,10 +11,12 @@ typedef enum _DataType {
     Input = 0,
     Authentication = 1,
     UltrasonicSensor = 2,
+    TimestampSync = 3,
 } DataType;
 
 typedef struct _PacketHeader {
     uint8_t type;
+    uint32_t timestamp;
 } PacketHeader;
 
 typedef struct _InputData {
