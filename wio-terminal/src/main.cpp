@@ -86,6 +86,13 @@ void loop() {
     }*/
 
     static int last_wifi_check = millis();
+    //method call is dependent on the wifi_strength variable, which will give an integer usually between -30 to -90 aprox.
+    //This is based on the measure that is being taken, the DBM of the signal strength, where the higher it is, the better.
+    //For the purpose of this program, a dbm of -60 or higher is deemed as "good", where the signal is stable enough.
+    //-60 to -75 is "ok", as it can still be useable but with potential delays.
+    //-75 and down is "bad", where delays can be strong and common.
+    //This can be experimented with easily by printing the wifi_strength var and trying out the percieved responsiveness
+    //and then adjusting the thresholds as desired.
     if (millis() - last_wifi_check > 3000) {
         int wifi_strength = WiFi.RSSI();
         if (wifi_strength > -60 && connection != lcd::connection::good) {
