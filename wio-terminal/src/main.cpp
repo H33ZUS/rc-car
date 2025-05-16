@@ -13,7 +13,7 @@
 
 TFT_eSPI tft;
 
-static int connection;
+static lcd::connection connection;
 
 #define WIFI_SSID ""
 #define WIFI_PASSWORD ""
