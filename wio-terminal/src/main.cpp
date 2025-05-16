@@ -109,7 +109,6 @@ void loop() {
             connection = lcd::connection::bad;
             lcd::wifi_strength_colour(connection);
         }
-
         last_wifi_check = millis();
     };
 
