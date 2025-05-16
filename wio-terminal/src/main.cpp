@@ -13,7 +13,7 @@
 
 TFT_eSPI tft;
 
-static bool good_connection, ok_connection, bad_connection;
+static lcd::connection connection;
 
 #define WIFI_SSID ""
 #define WIFI_PASSWORD ""
@@ -39,12 +39,7 @@ void setup() {
 
 void loop() {
     net::process_incoming_packets();
-    Serial.println(good_connection);
 
-    #ifdef DEBUG
-
-    #endif // DEBUG
-    
     input_handler::InputState input_state = input_handler::get_state();
 
     #ifdef DEBUG
@@ -91,32 +86,30 @@ void loop() {
     }
 
     static int last_wifi_check = millis();
-    if (millis()-last_wifi_check > 3000) {
+    //method call is dependent on the wifi_strength variable, which will give an integer usually between -30 to -90 aprox.
+    //This is based on the measure that is being taken, the DBM of the signal strength, where the higher it is, the better.
+    //For the purpose of this program, a dbm of -60 or higher is deemed as "good", where the signal is stable enough.
+    //-60 to -75 is "ok", as it can still be useable but with potential delays.
+    //-75 and down is "bad", where delays can be strong and common.
+    //This can be experimented with easily by printing the wifi_strength var and trying out the percieved responsiveness
+    //and then adjusting the thresholds as desired.
+    if (millis() - last_wifi_check > 3000) {
         int wifi_strength = WiFi.RSSI();
-        if (wifi_strength > -60 && good_connection == false) {
-            good_connection = true;
-            ok_connection = false;
-            bad_connection = false;
-            lcd::wifi_strength_colour(lcd::connection::good);
+        if (wifi_strength > -60 && connection != lcd::connection::good) {
+            connection = lcd::connection::good;
+            lcd::wifi_strength_colour(connection);
         }
 
-        else if (wifi_strength <= -60 && wifi_strength > -75 && ok_connection == false) {
-            good_connection = false;
-            ok_connection = true;
-            bad_connection = false;
-            lcd::wifi_strength_colour(lcd::connection::ok);
+        else if (wifi_strength <= -60 && wifi_strength > -75 && connection != lcd::connection::ok) {
+	        connection = lcd::connection::ok;
+            lcd::wifi_strength_colour(connection);
         }
 
-        else if (wifi_strength <= -75 && bad_connection == false) {
-            good_connection = false;
-            ok_connection = false;
-            bad_connection = true;
-            lcd::wifi_strength_colour(lcd::connection::bad);
+        else if (wifi_strength <= -75 && connection != lcd::connection::bad) {
+            connection = lcd::connection::bad;
+            lcd::wifi_strength_colour(connection);
         }
-
         last_wifi_check = millis();
-        Serial.println(last_wifi_check);
-        lcd::wifi_strength_colour(WiFi.RSSI());
     };
 
     lcd::reset_drawing_offsets();
