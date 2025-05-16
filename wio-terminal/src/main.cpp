@@ -111,8 +111,6 @@ void loop() {
         }
 
         last_wifi_check = millis();
-        Serial.println(last_wifi_check);
-        lcd::wifi_strength_colour(WiFi.RSSI());
     };
 
     lcd::reset_drawing_offsets();
