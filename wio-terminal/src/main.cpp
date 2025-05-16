@@ -84,11 +84,11 @@ void loop() {
     
     net::wifi::process_wifi_data();
 
-    /*static int last_send = millis();
+    static int last_send = millis();
     if (millis()-last_send > 100){
         last_send = millis();
         ultrasonic::send_distance();
-    }*/
+    }
 
     static int last_wifi_check = millis();
     if (millis()-last_wifi_check > 3000) {
