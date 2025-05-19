@@ -11,8 +11,8 @@
 #include "ultrasonic-sensor.h"
 #include "pins.h"
 
-#define WIFI_SSID "Noah's Galaxy S22 Ultra"
-#define WIFI_PASSWORD "hejhejhej"
+#define WIFI_SSID "Nonchalant"
+#define WIFI_PASSWORD "hejhejhejdådådå"
 
 #define UDP_PORT 11000
 
