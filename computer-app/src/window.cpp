@@ -169,7 +169,7 @@ namespace window {
         return true;
     }
 
-    void handle_events(input_handler::log_key_event_t log_callback) {
+    void handle_events() {
         SDL_Event event;
         static int counter = 0;
         while (SDL_PollEvent(&event)) {
@@ -177,7 +177,7 @@ namespace window {
 
             if (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) {
                 // Call input_handler::process_keypress with the event AND the log callback
-                input_handler::process_keypress(event, log_callback);
+                input_handler::process_keypress(event);
             } else {
                 ImGui_ImplSDL3_ProcessEvent(&event);
             }

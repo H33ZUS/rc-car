@@ -57,7 +57,7 @@ int main(int argc, char** argv) {
     // Main loop
     while (!window::is_done()) {
         // Handle all window events
-        window::handle_events(&input_handler::add_entry);
+        window::handle_events();
 
         if(net::user_input::should_retransmit_input()) {
             net::user_input::send_input_state(input_handler::get_input_state());
