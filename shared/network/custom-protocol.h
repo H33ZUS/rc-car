@@ -15,6 +15,7 @@ typedef enum _DataType {
     TimestampSync = 4,
     SpeedModeSwitch = 5,
     Wifi = 6,
+    Accelerometer = 7,
 
 } DataType;
 
@@ -40,6 +41,16 @@ struct UltrasonicSensorData {
   uint32_t right;
 };
 
+//the accelerometer struct/all the data that is sent around and of use
+struct AccelerometerData {
+  int8_t x_axis;
+  int8_t y_axis;
+  int8_t z_axis;
+  float x_gforce;
+  float y_gforce;
+  float z_gforce;
+};
+
 enum SpeedModeData {
   Slow,
   Medium,
@@ -61,6 +72,11 @@ struct AuthPacket {
 struct InputPacket {
   PacketHeader packet_header;
   InputData input_data;
+};
+
+struct AccelerometerPacket {
+  PacketHeader packet_header;
+  AccelerometerData accel_data;
 };
 
 struct UltrasonicPacket {
@@ -88,6 +104,7 @@ namespace custom_prot {
   AuthPacket construct_auth_packet(AuthHeader auth_header);
   InputPacket construct_input_packet(InputData input_data);
   UltrasonicPacket construct_ultrasonic_packet(UltrasonicSensorData sensor_data);
+  AccelerometerPacket construct_accelerometer_packet(AccelerometerData accel_data);
   SpeedModePacket construct_speed_mode_packet(SpeedModeData speed_mode_data);
   WifiPacket construct_wifi_packet(WifiData wifi_data);
 
@@ -101,6 +118,7 @@ namespace custom_prot {
   WifiData wifi_to_host_order(WifiData wifi_data);
   WifiData wifi_to_net_order(WifiData wifi_data);
 
+  AccelerometerData accelerometer_to_host_order(AccelerometerData accel_data);
+  AccelerometerData accelerometer_to_net_order(AccelerometerData accel_data);
 }
-
 #endif
