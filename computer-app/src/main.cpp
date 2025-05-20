@@ -133,8 +133,8 @@ int main(int argc, char** argv) {
 
             UltrasonicSensorData sensor_data = data_bridge::retreive::ultrasonic_data();
             
-            //ImVec2 position = ImGui::GetCursorScreenPos();
-            radar::set_values(sensor_data, position, 1080, 1920);
+            ImVec2 window_size = ImGui::GetWindowSize();
+            radar::set_values(sensor_data, position, window_size.y, window_size.x);
 
             ImVec2 center = radar::center();
 
