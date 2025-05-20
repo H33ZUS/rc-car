@@ -8,7 +8,6 @@
 #include "networking.h"
 #include "input-handler.h"
 #include "lcd-screen.h"
-#include "accelerometer.h"
 #include "grove-accelerometer.h"
 #include "MMA7660.h"
 #include "ultrasonic-sensor.h"
@@ -24,7 +23,6 @@ static lcd::connection connection;
 #define UDP_PORT 11000
 
 #define BOOL_TO_STR(x) x ? F("1") : F("0")
-#define printX(x) x ? F(accelerometer::returnAccX)
 // #define DEBUG
 
 void setup() {
@@ -96,14 +94,11 @@ void loop() {
         ir_emitter::emit_right();
     }
    
-    int beforeCode = millis();
     static int last_send = millis();
     if (millis()-last_send > 100){
         last_send = millis();
         ultrasonic::send_distance();
     }
-    int afterCode = millis();
-    Serial.println(afterCode - beforeCode);
     
     net::wifi::process_wifi_data();
 

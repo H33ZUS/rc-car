@@ -107,12 +107,8 @@ UltrasonicSensorData custom_prot::ultrasonic_to_net_order(UltrasonicSensorData s
   return custom_prot::ultrasonic_to_host_order(sensor_data);
 }
 
-//method to handle unsigned integer conversion
 AccelerometerData custom_prot::accelerometer_to_host_order(AccelerometerData accel_data) {
   AccelerometerData data = accel_data;
-  /*data.x_gforce = net_utils::ntohl(data.x_gforce);
-  data.y_gforce = net_utils::ntohl(data.y_gforce);
-  data.z_gforce = net_utils::ntohl(data.z_gforce);*/
   return data;
 }
 
