@@ -24,8 +24,10 @@ include_directories(${SHARED_DIR})
 target_link_libraries(carui PRIVATE SDL3::SDL3)
 target_link_libraries(carui PRIVATE ImguiLib)
 
-# Library for experimental c++23 support
-target_link_libraries(carui PRIVATE stdc++exp)
+# Library for experimental c++23 support (GCC)
+if (CMAKE_CXX_COMPILER_ID MATCHES "GNU")
+  target_link_libraries(carui PRIVATE stdc++exp)
+endif()
 
 if(WIN32)
   # Windows socket library
