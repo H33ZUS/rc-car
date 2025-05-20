@@ -116,7 +116,11 @@ int main(int argc, char** argv) {
             ImGui::SetNextWindowPos(viewport->WorkPos);
             ImGui::SetNextWindowSize(viewport->WorkSize);
 
-            ImGui::Begin("CAR-E PC", &p_open, ImGuiWindowFlags_NoCollapse);
+            ImGuiWindowFlags window_flags = 0;
+            window_flags |= ImGuiWindowFlags_NoCollapse;
+            window_flags |= ImGuiWindowFlags_NoResize;
+
+            ImGui::Begin("CAR-E PC", &p_open, window_flags);
 
             ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
 
