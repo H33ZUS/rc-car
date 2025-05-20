@@ -12,35 +12,72 @@ namespace ui {
     // draws image on the imgui screen
     void draw_arrows(input_handler::InputState input_state, ArrowImages arrow_images) {
 
-        ImGui::NewLine();
-        ImGui::SetCursorPosX(200.0f / 2.0f);
+        // Get the max content region of the ImGui screen ((x, y) coordinates of the bottom right corner)
+        ImVec2 content_region_max = ImGui::GetContentRegionMax();
 
+        // Get the width and height for up and down arrows
+        float up_down_arrow_width = (float) arrow_images.arrow_up.image_width;
+        float up_down_arrow_height = (float) arrow_images.arrow_up.image_height;
+
+        // Get the width and height for left and right arrows
+        float left_right_arrow_width = (float)arrow_images.arrow_left.image_width;
+        float left_right_arrow_height = (float)arrow_images.arrow_left.image_height;
+
+        // Get the spacing between the arrows
+        float spacing_x = ImGui::GetStyle().ItemSpacing.x;
+        float spacing_y = ImGui::GetStyle().ItemSpacing.y;
+
+        // Get the total width of the bottom row (3 arrows + 2 spacings)
+        float bottom_row_width = (left_right_arrow_width * 2) + up_down_arrow_width + (spacing_x * 2);
+
+        // Padding is needed so the arrows are not directly aligned to the edges of the screen
+        float padding_right = 20.0f;
+        float padding_bottom = 20.0f;
+
+        // Get the y position of the top and bottom row
+        float bottom_row_y = content_region_max.y - up_down_arrow_height - padding_bottom;
+        float top_row_y = bottom_row_y - up_down_arrow_height - spacing_y;
+
+        // Get the starting x position of the bottom row
+        float bottom_row_start_x = content_region_max.x - bottom_row_width - padding_right;
+
+        // Get the starting x position of the top row
+        float bottom_row_center_x = bottom_row_start_x + left_right_arrow_width + spacing_x + (up_down_arrow_width / 2.0f);
+        float up_arrow_start_x = bottom_row_center_x - (up_down_arrow_width / 2.0f);
+
+        ImGui::NewLine();
+
+        // Draw the up arrow
+        ImGui::SetCursorPos(ImVec2(up_arrow_start_x, top_row_y));
         if (input_state.forward == 1) {
-            ImGui::Image((ImTextureID)arrow_images.arrow_up.texture, ImVec2((float)arrow_images.arrow_up.image_width / 2.0f, (float)arrow_images.arrow_up.image_height / 2.0f));
+            ImGui::Image((ImTextureID)arrow_images.arrow_up.texture, ImVec2(up_down_arrow_width, up_down_arrow_height));
         } else {
-            ImGui::Image((ImTextureID)arrow_images.arrow_up_pressed.texture, ImVec2((float)arrow_images.arrow_up_pressed.image_width / 2.0f, (float)arrow_images.arrow_up_pressed.image_height / 2.0f));
+            ImGui::Image((ImTextureID)arrow_images.arrow_up_pressed.texture, ImVec2(up_down_arrow_width, up_down_arrow_height));
         }
 
+        // Draw the left, down and right arrows
+        ImGui::SetCursorPos(ImVec2(bottom_row_start_x, bottom_row_y));
+
         if (input_state.left == 1) {
-            ImGui::Image((ImTextureID)arrow_images.arrow_left.texture, ImVec2((float)arrow_images.arrow_left.image_width / 2.0f, (float)arrow_images.arrow_left.image_height / 2.0f));
+            ImGui::Image((ImTextureID)arrow_images.arrow_left.texture, ImVec2(left_right_arrow_width, left_right_arrow_height));
         } else {
-            ImGui::Image((ImTextureID)arrow_images.arrow_left_pressed.texture, ImVec2((float)arrow_images.arrow_left_pressed.image_width / 2.0f, (float)arrow_images.arrow_left_pressed.image_height / 2.0f));
+            ImGui::Image((ImTextureID)arrow_images.arrow_left_pressed.texture, ImVec2(left_right_arrow_width, left_right_arrow_height));
         }
 
         ImGui::SameLine();
 
         if (input_state.backward == 1) {
-            ImGui::Image((ImTextureID)arrow_images.arrow_down.texture, ImVec2((float)arrow_images.arrow_down.image_width / 2.0f, (float)arrow_images.arrow_down.image_height / 2.0f));
+            ImGui::Image((ImTextureID)arrow_images.arrow_down.texture, ImVec2(up_down_arrow_width, up_down_arrow_height));
         } else {
-            ImGui::Image((ImTextureID)arrow_images.arrow_down_pressed.texture, ImVec2((float)arrow_images.arrow_down_pressed.image_width / 2.0f, (float)arrow_images.arrow_down_pressed.image_height / 2.0f));
+            ImGui::Image((ImTextureID)arrow_images.arrow_down_pressed.texture, ImVec2(up_down_arrow_width, up_down_arrow_height));
         }
 
         ImGui::SameLine();
 
         if (input_state.right == 1) {
-            ImGui::Image((ImTextureID)arrow_images.arrow_right.texture, ImVec2((float)arrow_images.arrow_right.image_width / 2.0f, (float)arrow_images.arrow_right.image_height / 2.0f));
+            ImGui::Image((ImTextureID)arrow_images.arrow_right.texture, ImVec2(left_right_arrow_width, left_right_arrow_height));
         } else {
-            ImGui::Image((ImTextureID)arrow_images.arrow_right_pressed.texture, ImVec2((float)arrow_images.arrow_right_pressed.image_width / 2.0f, (float)arrow_images.arrow_right_pressed.image_height / 2.0f));
+            ImGui::Image((ImTextureID)arrow_images.arrow_right_pressed.texture, ImVec2(left_right_arrow_width, left_right_arrow_height));
         }
     }
 
