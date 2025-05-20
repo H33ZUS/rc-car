@@ -1,11 +1,11 @@
 #include "lcd-screen.h"
 #include "WString.h"
+#include"TFT_eSPI.h"
 
 #define START_Y_OFFSET 40
 #define START_X_OFFSET 10
 #define X_VALUE_SPACING 150
 #define Y_VALUE_SPACING 20
-
 
 namespace lcd {
     namespace internal {
@@ -22,6 +22,22 @@ namespace lcd {
         internal::tft.fillScreen(TFT_BLACK);
         lcd::set_text_size(2);
         digitalWrite(LCD_BACKLIGHT, HIGH);
+    }
+
+    void wifi_strength_colour(int connection) {
+        switch (connection) {
+            case lcd::connection::good:
+            internal::tft.fillScreen(TFT_GREEN);
+            break;
+
+            case lcd::connection::ok:
+            internal::tft.fillScreen(TFT_YELLOW);
+            break;
+
+            case lcd::connection::bad:
+            internal::tft.fillScreen(TFT_RED);
+            break;
+        }
     }
 
     // Should be called after the last item has been drawn

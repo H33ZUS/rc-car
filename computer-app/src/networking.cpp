@@ -2,6 +2,7 @@
 #include "input-handler.h"
 #include "timer.h"
 #include "data-bridge.h"
+#include "heartbeat.h"
 
 #include <cstring>
 #include <print>
@@ -189,6 +190,10 @@ namespace net {
           return internal::is_authenticated;
         }
 
+        void set_unauthenticated() {
+          internal::is_authenticated = false;
+        }
+
         std::expected<void, Error> send_auth(SOCKET socket) {
             AuthHeader auth_header = { KEY_AUTH };
             AuthPacket packet = custom_prot::construct_auth_packet(auth_header);
@@ -223,6 +228,17 @@ namespace net {
             return { };
         }
 
+        std::expected<void, Error> send_speed_mode_packet(SOCKET socket, SpeedModeData speed_mode_data) {
+            SpeedModePacket packet = custom_prot::construct_speed_mode_packet(speed_mode_data);
+            auto result = transport::send_data(socket, (SOCKET_BUFFER*)(&packet), sizeof(packet));
+
+            if (!result) {
+                return std::unexpected(result.error());
+            }
+
+            return { };
+        }
+
         // Set when packets are sent, used in should_retransmit_input to avoid too frequent re-sends of input
         auto last_send = timer::now();
         void send_input_state(const input_handler::InputState& state) {
@@ -235,7 +251,22 @@ namespace net {
                 last_send = timer::now();
             }
         }
+        
+        void send_speed_mode_state(const int state) {
+            SpeedModeData speed_mode_data = (SpeedModeData)state;
+            if (speed_mode_data >= SpeedModeData::last) {
+                std::println("Illegal speed mode.");
+            }
 
+            auto ret = net::user_input::send_speed_mode_packet(internal::active_socket, speed_mode_data);
+
+            if (!ret) {
+                std::println("Failed to send speed mode data. Err: {}", net::error::to_string(ret.error()));
+            } else {
+                last_send = timer::now();
+            }
+        }
+        
         void key_event_callback(const input_handler::InputState& state) {
             send_input_state(state);
         }
@@ -257,10 +288,33 @@ namespace net {
         bool should_retransmit_input() {
             auto elapsed_millis = timer::duration_millis(last_send, timer::now());
 
-            // The arduino currently processes a packet every 2-3ms, Emitting IR takes 110ms -
-            // so too many packages will build up a queue
-            const int retransmit_delay = 50;
+            // From iterative testing, 10ms re-sends makes lost packets unnoticeable to the user in most cases
+            const int retransmit_delay = 10;
             return elapsed_millis > retransmit_delay;
+        }
+    }
+
+    namespace heartbeat {
+        void send_heartbeat() {
+            HeartbeatPacket packet = custom_prot::construct_heartbeat_packet();
+            auto result = transport::send_data(internal::active_socket, (SOCKET_BUFFER*)(&packet), sizeof(packet));
+
+            if (!result){
+                std::println("Failed to send");
+            }
+        }
+    }
+
+    namespace latency {
+        static uint64_t total_packets = 0;
+        static uint64_t total_time = 0;
+
+        int get_avg_input_latency() {
+            if (total_packets && total_time) {
+                return (total_time / total_packets);
+            } else {
+                return 0;
+            }
         }
     }
 
@@ -315,6 +369,7 @@ namespace net {
                     return std::unexpected(Error::InvalidInput);
                 }
 
+
                 switch(packet_header->type) {
                     case DataType::Authentication: {
                         AuthPacket *packet = (AuthPacket*)(buffer);
@@ -333,6 +388,14 @@ namespace net {
 
                         break;
                     }
+
+                    case DataType::TimestampSync: {
+                        // Roundtrip latency, half it to get the one way latency
+                        latency::total_time += (timer::now_ms() - packet_header->timestamp) / 2;
+                        latency::total_packets += 1;
+                        break;
+                    }
+                    
                     case DataType::UltrasonicSensor: {
                         UltrasonicPacket *packet = (UltrasonicPacket*)(buffer);
                         if (packet_bytes < sizeof(UltrasonicPacket)) {
@@ -343,6 +406,7 @@ namespace net {
                         data_bridge::receive::ultrasonic_data(data);
                         break;
                     }
+                    
                     //retrieval of sent accelerometer packets with some error handling
                     case DataType::Accelerometer: {
                         AccelerometerPacket *packet = (AccelerometerPacket*)(buffer);
@@ -354,6 +418,23 @@ namespace net {
                         data_bridge::receive::accelerometer_data(data);
                         break;
                     }
+
+                    case DataType::Heartbeat: {
+                        heartbeat_header::update_last_response();
+                        break;
+                    }
+
+                    case DataType::Wifi: {
+                        WifiPacket *packet = (WifiPacket*)(buffer);
+                        if (packet_bytes < sizeof(WifiPacket)) {
+                            std::println("Remaining bytes are smaller than auth packet {}/{}", packet_bytes, sizeof(UltrasonicPacket));
+                            return std::unexpected(Error::PartialRead);
+                        }
+                        WifiData data = custom_prot::wifi_to_host_order(packet->wifi_data);
+                        data_bridge::receive::dbm_data(data);
+                        break;
+                    }
+                    
                     default:
                         std::println("Encountered unrecognized data type {}", packet_header->type);
                         return std::unexpected(Error::InvalidPacketType);

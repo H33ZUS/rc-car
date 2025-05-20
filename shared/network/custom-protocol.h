@@ -11,11 +11,17 @@ typedef enum _DataType {
     Input = 0,
     Authentication = 1,
     UltrasonicSensor = 2,
-    Accelerometer = 3,
+    Heartbeat = 3,
+    TimestampSync = 4,
+    SpeedModeSwitch = 5,
+    Wifi = 6,
+    Accelerometer = 7,
+
 } DataType;
 
 typedef struct _PacketHeader {
     uint8_t type;
+    uint32_t timestamp;
 } PacketHeader;
 
 typedef struct _InputData {
@@ -45,6 +51,17 @@ struct AccelerometerData {
   float z_gforce;
 };
 
+enum SpeedModeData {
+  Slow,
+  Medium,
+  Fast,
+  last,
+};
+
+struct WifiData {
+  uint32_t dbm;
+};
+
 // Important to make sure we have no padding
 #pragma pack(push, 1)
 struct AuthPacket {
@@ -66,6 +83,21 @@ struct UltrasonicPacket {
   PacketHeader packet_header;
   UltrasonicSensorData sensor_data;
 };
+
+struct HeartbeatPacket {
+  PacketHeader packet_header;
+};
+
+struct SpeedModePacket {
+  PacketHeader packet_header;
+  uint8_t speed_mode_data;
+};
+
+struct WifiPacket {
+  PacketHeader packet_header;
+  WifiData wifi_data;
+};
+
 #pragma pack(pop)
 
 namespace custom_prot {
@@ -73,12 +105,18 @@ namespace custom_prot {
   InputPacket construct_input_packet(InputData input_data);
   UltrasonicPacket construct_ultrasonic_packet(UltrasonicSensorData sensor_data);
   AccelerometerPacket construct_accelerometer_packet(AccelerometerData accel_data);
+  SpeedModePacket construct_speed_mode_packet(SpeedModeData speed_mode_data);
+  WifiPacket construct_wifi_packet(WifiData wifi_data);
 
   AuthHeader auth_to_host_order(AuthHeader auth_header);
   AuthHeader auth_to_net_order(AuthHeader auth_header);
 
   UltrasonicSensorData ultrasonic_to_host_order(UltrasonicSensorData sensor_data);
   UltrasonicSensorData ultrasonic_to_net_order(UltrasonicSensorData sensor_data);
+
+  HeartbeatPacket construct_heartbeat_packet();
+  WifiData wifi_to_host_order(WifiData wifi_data);
+  WifiData wifi_to_net_order(WifiData wifi_data);
 
   AccelerometerData accelerometer_to_host_order(AccelerometerData accel_data);
   AccelerometerData accelerometer_to_net_order(AccelerometerData accel_data);

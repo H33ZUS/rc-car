@@ -1,9 +1,22 @@
 #include "custom-protocol.h"
 #include "network-utils.h"
 
+#ifdef WIO_TERMINAL
+#include "Arduino.h"
+#define current_millis() millis()
+#else
+#include <chrono>
+#define current_millis() static_cast<uint32_t>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count())
+#endif
+
+
+PacketHeader construct_packet_header(DataType type) {
+  return PacketHeader { static_cast<uint8_t>(type), current_millis() };
+}
+
 AuthPacket custom_prot::construct_auth_packet(AuthHeader auth_header) {
   AuthPacket auth_packet = { };
-  PacketHeader packet_header = { };
+  PacketHeader packet_header = construct_packet_header(DataType::Authentication);
 
   auth_header.key = net_utils::htonll(auth_header.key);
 
@@ -17,7 +30,7 @@ AuthPacket custom_prot::construct_auth_packet(AuthHeader auth_header) {
 // Mainly for desktop sending to computer
 InputPacket custom_prot::construct_input_packet(InputData input_data) {
   InputPacket input_packet = { };
-  PacketHeader packet_header = { };
+  PacketHeader packet_header = construct_packet_header(DataType::Input);
 
   packet_header.type = DataType::Input;
   input_packet.packet_header = packet_header;
@@ -47,6 +60,28 @@ AccelerometerPacket custom_prot::construct_accelerometer_packet(AccelerometerDat
   accel_packet.accel_data = accel_data;
 
   return accel_packet;
+}
+
+SpeedModePacket custom_prot::construct_speed_mode_packet(SpeedModeData speed_mode_data) {
+  SpeedModePacket speed_mode_packet = { };
+  PacketHeader packet_header = construct_packet_header(DataType::SpeedModeSwitch);
+
+  packet_header.type = DataType::SpeedModeSwitch;
+  speed_mode_packet.packet_header = packet_header;
+  speed_mode_packet.speed_mode_data = speed_mode_data;
+
+  return speed_mode_packet;
+}
+
+WifiPacket custom_prot::construct_wifi_packet(WifiData wifi_data) {
+  WifiPacket wifi_packet = { };
+  PacketHeader packet_header = { };
+
+  packet_header.type = DataType::Wifi;
+  wifi_packet.packet_header = packet_header;
+  wifi_packet.wifi_data = wifi_data;
+
+  return wifi_packet;
 }
 
 AuthHeader custom_prot::auth_to_host_order(AuthHeader auth_header) {
@@ -83,4 +118,20 @@ AccelerometerData custom_prot::accelerometer_to_host_order(AccelerometerData acc
 
 AccelerometerData custom_prot::accelerometer_to_net_order(AccelerometerData accel_data) {
   return custom_prot::accelerometer_to_host_order(accel_data);
+}
+
+HeartbeatPacket custom_prot::construct_heartbeat_packet(){
+  HeartbeatPacket packet = { };
+  packet.packet_header.type = DataType::Heartbeat;
+  return packet;
+}
+
+WifiData custom_prot::wifi_to_host_order(WifiData wifi_data) {
+  WifiData data = wifi_data;
+  data.dbm = net_utils::ntohl(data.dbm);
+  return data;
+}
+
+WifiData custom_prot::wifi_to_net_order(WifiData wifi_data) {
+  return custom_prot::wifi_to_host_order(wifi_data);
 }

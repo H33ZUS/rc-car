@@ -2,10 +2,14 @@
 #include "input-handler.h"
 #include "window.h"
 #include "image-loader.h"
+#include "networking.h"
+#include "color.h"
+#include "data-bridge.h"
 
+#include <print>
 
-namespace arrows {
-
+namespace ui {
+    // draws image on the imgui screen
     void draw_arrows(input_handler::InputState input_state, ArrowImages arrow_images) {
 
         ImGui::NewLine();
@@ -37,6 +41,55 @@ namespace arrows {
             ImGui::Image((ImTextureID)arrow_images.arrow_right.texture, ImVec2((float)arrow_images.arrow_right.image_width / 2.0f, (float)arrow_images.arrow_right.image_height / 2.0f));
         } else {
             ImGui::Image((ImTextureID)arrow_images.arrow_right_pressed.texture, ImVec2((float)arrow_images.arrow_right_pressed.image_width / 2.0f, (float)arrow_images.arrow_right_pressed.image_height / 2.0f));
+        }
+    }
+
+    // displays network status
+    void draw_network_connection() {
+        ImGui::Text("Network status: ");
+
+        ImGui::SameLine();
+        if (net::auth::is_authenticated()) {
+            ImGui::PushStyleColor(ImGuiCol_Text, color::green);
+            ImGui::Text("Connected");
+            ImGui::PopStyleColor();
+        } else {
+            ImGui::PushStyleColor(ImGuiCol_Text, color::red);
+            ImGui::Text("Unconnected");
+            ImGui::PopStyleColor();
+        }
+    }
+
+    // displays speed mode buttons
+    void draw_speed_mode_buttons(int* speed_mode) {
+        ImGui::Text("Speed Mode:");
+        ImGui::RadioButton("Slow", speed_mode, 0);
+        ImGui::SameLine();
+        ImGui::RadioButton("Medium", speed_mode, 1);
+        ImGui::SameLine();
+        ImGui::RadioButton("Fast", speed_mode, 2);
+        ImGui::Text(std::format("Current Speed Mode Value: {}", *speed_mode).c_str());
+    }
+
+    void draw_connection_status(long dbm) {
+        ImGui::Text("Network Strength: ");
+
+        if (dbm <= -20 && dbm > -70) {
+            ImGui::PushStyleColor(ImGuiCol_Text, color::green);
+            ImGui::Text("Good Connection!");
+            ImGui::PopStyleColor();
+        }
+
+        else if (dbm <= -70 && dbm > -85) {
+            ImGui::PushStyleColor(ImGuiCol_Text, color::yellow);
+            ImGui::Text("OK Connection!");
+            ImGui::PopStyleColor();
+        }
+
+        else if (dbm <= -85) {
+            ImGui::PushStyleColor(ImGuiCol_Text, color::red);
+            ImGui::Text("Bad Connection!");
+            ImGui::PopStyleColor();        
         }
     }
 }

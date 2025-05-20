@@ -8,15 +8,20 @@
 #include "input-handler.h"
 #include "rpcWiFi.h"
 #include "WiFiUdp.h"
+#include "speed-mode-handler.h"
+
 
 // 10x the size of the biggest supported udp packet, placeholder
 #define MAX_PACKET_SIZE 50
+
+static unsigned long last_heartbeat_time = 0;
 
 namespace net {
     namespace internal {
         WiFiUDP udp;
         IPAddress client_ip = INADDR_NONE;
         uint16_t client_port = 0;
+
 
         void discard_bytes(size_t num_bytes) {
             while (num_bytes > 0) {
@@ -32,12 +37,12 @@ namespace net {
 
         size_t send_data(const void* data, size_t len, IPAddress ip, uint16_t port) {
             if (!data) {
-                Serial.printf("Unable to send data, passed data was a nullptr");
+                Serial.printf("Unable to send data, passed data was a nullptr\n");
                 return 0;
             }
 
             if (!port || ip == INADDR_NONE) {
-                Serial.printf("Unable to send data, invalid address:port passed");
+                Serial.printf("Unable to send data, invalid address:port passed\n");
                 return 0;
             }
 
@@ -111,7 +116,28 @@ namespace net {
         IPAddress get_local_ipv4() {
             return WiFi.localIP();
         }
-    }
+        
+        Data get_wifi_strength() {
+            net::Data data = { };
+            data.dbm = WiFi.RSSI();
+            return data;
+        }
+
+        void send_wifi_strength(const net::Data& data) {
+            WifiData wifi_data = { };
+            wifi_data.dbm = data.dbm;
+
+            WifiPacket net_data = custom_prot::construct_wifi_packet(wifi_data);
+            net_data.wifi_data = custom_prot::wifi_to_net_order(net_data.wifi_data);
+            internal::send_data(&net_data, sizeof(net_data), internal::client_ip, internal::client_port);
+        }
+
+        void process_wifi_data() {
+            Data data = get_wifi_strength();
+            send_wifi_strength(data);
+        }
+            
+        }
 
     namespace auth {
         void send_auth(uint64_t key, IPAddress ip, uint16_t port) {
@@ -134,11 +160,40 @@ namespace net {
             send_auth(KEY_INVALID_RESPONSE, internal::client_ip, internal::client_port);
           }
         }
+
+        void set_unauthenticated() {
+            internal::client_ip = INADDR_NONE;
+            internal::client_port = 0;
+        }
     }
 
     namespace input {
         void process_input_data(InputData input_data) {
             input_handler::process_input_data(input_data);
+        }
+    }
+
+    namespace speed_mode {
+        void process_speed_mode_data(SpeedModeData speed_mode_data) {
+            speed_mode_handler::process_speed_mode_data(speed_mode_data);
+        }
+    }
+
+    namespace latency {
+        static uint8_t packet_counter = 0;
+
+        void handle_header(PacketHeader* packet_header) {
+            // How many packets should pass between echoing back the header
+            static const int echo_spacing = 10;
+            packet_counter++;
+            // Echo back the packet header to the client with a modified type
+            // Leave timestamp untouched as we pass the client roundtrip time
+            if (packet_counter == echo_spacing) {
+                // Reset counter (avoid overflow)
+                packet_counter = 0;
+                packet_header->type = TimestampSync;
+                net::internal::send_data(packet_header, sizeof(PacketHeader), internal::client_ip, internal::client_port);
+            }
         }
     }
     
@@ -148,6 +203,22 @@ namespace net {
         int status = internal::udp.begin(listen_port);
 
         return status != 0;
+    }
+
+    namespace heartbeat {
+        void set_last_received(unsigned long time) {
+            last_heartbeat_time = time;
+        }
+
+        unsigned long get_last_heartbeat() {
+            return last_heartbeat_time;
+        }
+
+        void send_confirmation() {
+            PacketHeader response;
+            response.type = DataType::Heartbeat;
+            internal::send_data(&response, sizeof(response), internal::client_ip, internal::client_port);
+        }
     }
 
     void process_incoming_packets() {
@@ -198,9 +269,34 @@ namespace net {
                     }
 
                     if (read_bytes > 0) {
+                        // Echoes back packet header to client if criteria are met
+                        latency::handle_header(packet_header);
+
                         input::process_input_data(packet->input_data);
                     } else {
                         Serial.printf("Failed to read input header. Discarding.\n");
+                        return;
+                    }
+                    break;
+                }
+
+                case DataType::Heartbeat: {
+                    heartbeat::set_last_received(millis());
+                    heartbeat::send_confirmation();
+                    break;
+                }
+
+                case DataType::SpeedModeSwitch: {
+                    SpeedModePacket *packet = (SpeedModePacket*)(buffer);
+                    if (packet_size != sizeof(SpeedModePacket)) {
+                        Serial.printf("Packet size does not match speed mode data. %i/%i\n", packet_size, sizeof(SpeedModePacket));
+                        return;
+                    }
+
+                    if (read_bytes > 0) {
+                        speed_mode::process_speed_mode_data((SpeedModeData)packet->speed_mode_data);
+                    } else {
+                        Serial.printf("Failed to read speed mode data. Discarding.\n");
                         return;
                     }
                     break;

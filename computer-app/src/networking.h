@@ -1,3 +1,6 @@
+#ifndef NETWORKING_H
+#define NETWORKING_H
+
 #include <network/custom-protocol.h>
 #include "input-handler.h"
 
@@ -46,6 +49,7 @@ namespace net {
 
     namespace auth {
         bool is_authenticated();
+        void set_unauthenticated();
         std::expected<void, Error> send_auth();
         std::expected<void, Error> send_auth(SOCKET socket);
     }
@@ -53,12 +57,23 @@ namespace net {
     namespace user_input {
         void send_input_state(const input_handler::InputState& state);
 
+        void send_speed_mode_state(const int state);
+
         std::expected<void, Error> register_key_event_callback();
 
         bool should_retransmit_input();
+    }
+
+    namespace heartbeat {
+        void send_heartbeat();
+    }
+    namespace latency {
+        int get_avg_input_latency();
     }
 
     namespace packet_handling {
         std::expected<void, Error> process_packets(SOCKET socket);
     }
 }
+
+#endif // NETWORKING_H
