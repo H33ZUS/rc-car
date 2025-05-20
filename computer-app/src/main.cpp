@@ -147,8 +147,6 @@ int main(int argc, char** argv) {
 
             AccelerometerData accel_data = data_bridge::retreive::accelerometer_data();
             ImGui::Text("X-gForce: %f g, Y-gForce: %f g, Z-gForce: %f g", accel_data.x_gforce, accel_data.y_gforce, accel_data.z_gforce);
-            float acceleration = 9.80665 * sqrt(pow(accel_data.x_gforce, 2) + pow(accel_data.y_gforce, 2));
-            ImGui::Text("Acceleration: %f m/s", acceleration);
             
             UltrasonicSensorData sensor_data = data_bridge::retreive::ultrasonic_data();
             ImGui::Text("Left: %d cm, Right: %d cm, Straight %d cm", sensor_data.left, sensor_data.right, sensor_data.straight);

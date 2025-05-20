@@ -11,8 +11,8 @@
 #include "ultrasonic-sensor.h"
 #include "pins.h"
 
-#define WIFI_SSID "Nonchalant"
-#define WIFI_PASSWORD "hejhejhejdådådå"
+#define WIFI_SSID ""
+#define WIFI_PASSWORD ""
 
 #define UDP_PORT 11000
 
