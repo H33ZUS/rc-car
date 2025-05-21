@@ -104,6 +104,7 @@ namespace ui {
         float left_padding = 20.0f * scale_factor;
         float bottom_padding = 20.0f * scale_factor;
 
+        // Make style elements for buttons bigger
         ImGuiStyle& style = ImGui::GetStyle();
         float original_frame_padding_x = style.FramePadding.x;
         float original_frame_padding_y = style.FramePadding.y;
@@ -113,8 +114,10 @@ namespace ui {
         style.FramePadding.y = 10.0f * scale_factor;
         style.ItemSpacing.x = 30.0f * scale_factor;
 
+        // Make the font larger
         ImGui::PushFont(window::imgui::get_font_large());
 
+        // Calculate height coordinate
         float speed_mode_label_height = ImGui::GetTextLineHeightWithSpacing();
         float radio_button_row_height = ImGui::GetFrameHeight(); 
 
@@ -123,6 +126,7 @@ namespace ui {
         ImVec2 content_region_max = ImGui::GetWindowContentRegionMax(); // Bottom-right corner of the window's content area
         float target_y = content_region_max.y - total_block_height - bottom_padding;
 
+        // Draw speed mode buttons
         ImGui::SetCursorPos(ImVec2(left_padding, target_y));
         
         ImGui::Text("Speed Mode:");
@@ -133,8 +137,10 @@ namespace ui {
         ImGui::SameLine();
         ImGui::RadioButton(" Fast", speed_mode, 2);
 
+        // Reset font to default size
         ImGui::PopFont();
 
+        // Reset style changes to default
         style.FramePadding.x = original_frame_padding_x;
         style.FramePadding.y = original_frame_padding_y;
         style.ItemSpacing.x = original_item_spacing_x;
