@@ -166,6 +166,10 @@ namespace window {
         void set_style() {
             ImGui::StyleColorsDark();
         }
+
+        ImFont* get_font_large() { 
+            return FontLarge;
+        }
     }
 
     bool init() {

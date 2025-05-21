@@ -99,13 +99,44 @@ namespace ui {
 
     // displays speed mode buttons
     void draw_speed_mode_buttons(int* speed_mode) {
+
+        float left_padding = 20.0f;
+        float bottom_padding = 20.0f;
+
+        ImGuiStyle& style = ImGui::GetStyle();
+        float original_frame_padding_x = style.FramePadding.x;
+        float original_frame_padding_y = style.FramePadding.y;
+        float original_item_spacing_x = style.ItemSpacing.x;
+
+        style.FramePadding.x = 30.0f;
+        style.FramePadding.y = 15.0f;
+        style.ItemSpacing.x = 40.0f;
+
+        ImGui::PushFont(window::imgui::get_font_large());
+
+        float speed_mode_label_height = ImGui::GetTextLineHeightWithSpacing();
+        float radio_button_row_height = ImGui::GetFrameHeight(); 
+
+        float total_block_height = (speed_mode_label_height * 2) + style.ItemSpacing.y + radio_button_row_height + style.ItemSpacing.y;
+
+        ImVec2 content_region_max = ImGui::GetWindowContentRegionMax(); // Bottom-right corner of the window's content area
+        float target_y = content_region_max.y - total_block_height - bottom_padding;
+
+        ImGui::SetCursorPos(ImVec2(left_padding, target_y));
+        
         ImGui::Text("Speed Mode:");
+        ImGui::NewLine();
         ImGui::RadioButton("Slow", speed_mode, 0);
         ImGui::SameLine();
         ImGui::RadioButton("Medium", speed_mode, 1);
         ImGui::SameLine();
         ImGui::RadioButton("Fast", speed_mode, 2);
-        ImGui::Text(std::format("Current Speed Mode Value: {}", *speed_mode).c_str());
+
+        ImGui::PopFont();
+
+        style.FramePadding.x = original_frame_padding_x;
+        style.FramePadding.y = original_frame_padding_y;
+        style.ItemSpacing.x = original_item_spacing_x;
     }
 
     void draw_connection_status(long dbm) {

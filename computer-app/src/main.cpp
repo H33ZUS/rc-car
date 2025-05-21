@@ -13,10 +13,6 @@
 
 #include "heartbeat.h"
 
-
-
-
-
 // Main code
 int main(int argc, char** argv) {
 
@@ -127,11 +123,7 @@ int main(int argc, char** argv) {
             ui::draw_network_connection();
             ImGui::Text("Avg input latency: %d ms", net::latency::get_avg_input_latency());
 
-            ImGui::Separator();
-
-            ui::draw_speed_mode_buttons(&speed_mode);
-
-            ImGui::Separator();
+            ImGui::Text(std::format("Current Speed Mode Value: {}", speed_mode).c_str());
 
             ImVec2 position = ImGui::GetCursorScreenPos();
 
@@ -177,6 +169,8 @@ int main(int argc, char** argv) {
             ui::draw_connection_status(wifi_data.dbm);
 
             ui::draw_arrows(input_state, arrow_images);
+
+            ui::draw_speed_mode_buttons(&speed_mode);
             
             ImGui::End();
         }
@@ -188,7 +182,6 @@ int main(int argc, char** argv) {
         // Renders the frame
         window::rendering::end_frame();
     }
-    
 
     // Cleanup all the graphical resources before exit
     window::cleanup();
@@ -198,4 +191,3 @@ int main(int argc, char** argv) {
 
     return 0;
 }
-
