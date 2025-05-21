@@ -22,6 +22,10 @@ namespace window {
 
     namespace imgui {
         ImFont* get_font_large();
+
+        float get_height_scale_factor();
+
+        float get_width_scale_factor();
     }
 
     namespace rendering {

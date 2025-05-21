@@ -89,6 +89,9 @@ namespace window {
         ImFont* FontBase = nullptr;     // default font
         ImFont* FontLarge = nullptr;    // used for speed mode buttons
 
+        float height_scale_factor = 1.0f;
+        float width_scale_factor = 1.0f;
+
         // Sets up the imgui context and io configflags
         void setup_context() {
             IMGUI_CHECKVERSION();
@@ -114,12 +117,14 @@ namespace window {
 
             // Hardcoded constant values
             const float BASE_SCREEN_HEIGHT = 1080.0f;   // Default screen height
+            const float BASE_SCREEN_WIDTH = 1920.0f;    // Default screen width
             const float BASE_FONT_SIZE = 18.0f;         // Default font size
             const float LARGE_FONT_SIZE = 28.0f;        // Large font size
             const float MIN_FONT_SIZE = 12.0f;          // Min font size (for readability if screen size is very small)
 
             // Font scale factor
-            float height_scale_factor = io.DisplaySize.y / BASE_SCREEN_HEIGHT;
+            height_scale_factor = io.DisplaySize.y / BASE_SCREEN_HEIGHT;
+            width_scale_factor = io.DisplaySize.x / BASE_SCREEN_WIDTH;
 
             // Scaled Font sizes
             float scaled_default_font_size = BASE_FONT_SIZE * height_scale_factor;
@@ -169,6 +174,14 @@ namespace window {
 
         ImFont* get_font_large() { 
             return FontLarge;
+        }
+
+        float get_height_scale_factor() {
+            return height_scale_factor;
+        }
+
+        float get_width_scale_factor() {
+            return width_scale_factor;
         }
     }
 
