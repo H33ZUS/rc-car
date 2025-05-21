@@ -20,7 +20,6 @@ with the car.
 The project is build with cmake and a c++23 complient compiler, of your choice. \
 [PlatformIO](https://platformio.org/) is used for compiling and uploading code for the wio terminal and the arduino.
 
-### Dependencies
 # Project Setup Guide
 
 This document provides instructions for setting up and building the `a-car/computer-app` project on different operating systems.
@@ -90,6 +89,47 @@ The following steps apply once your platform-specific setup (dependencies/prereq
     ```bash
     ./build/bin/carui [wio ip] 11000
     ```
+# Team contributions
+
+##### Elias Räisänen Lundqvist:
+* CI
+* Networking - Heartbeat
+* Car movement - Speed modes
+* Hardware configuration - Build the car
+
+##### Noah Halldorf:
+* Networking - Wifi connection data
+* Accelerometer
+*
+*
+
+##### Oliver Hesselgren:
+* Networking
+* IR-library
+* Car movement - Turning
+* UI - Base UI layer
+* Documentation - Costom network protocol, README, System architecture diagram
+
+##### Tobias Olloz:
+* Ultrasonic sensors
+* Networking - Sending sensor data from Wio -> PC
+* UI - Radar view
+* Hardware configuration - Mount sensors
+* Documentation - Wio pins, README
+
+##### William Stephan:
+* UI - Layout, arrows
+* Networking - Sending speedmode from PC -> Wio
+* Documentation - Create git guide
+* Hardware configuration - Build car
+
+##### The team as a whole:
+Everyone in the team contributed to different parts of 
+the project. Each member helped with a mix of hardware, 
+coding, testing, and troubleshooting. Whether it was 
+setting up the car, refining the user interface, or 
+improving the controls.
+
 
 # Wiki
 For insights in the development process please refer to the [wiki](https://git.chalmers.se/courses/dit113/2025/group-7/a-car/-/wikis/home).
