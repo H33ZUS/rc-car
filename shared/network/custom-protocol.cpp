@@ -50,6 +50,18 @@ UltrasonicPacket custom_prot::construct_ultrasonic_packet(UltrasonicSensorData s
   return ultrasonic_packet;
 }
 
+//recieves a constructed struct and builds it into a packet that then gets returned
+AccelerometerPacket custom_prot::construct_accelerometer_packet(AccelerometerData accel_data){
+  AccelerometerPacket accel_packet = { };
+  PacketHeader packet_header = { };
+
+  packet_header.type = DataType::Accelerometer;
+  accel_packet.packet_header = packet_header;
+  accel_packet.accel_data = accel_data;
+
+  return accel_packet;
+}
+
 SpeedModePacket custom_prot::construct_speed_mode_packet(SpeedModeData speed_mode_data) {
   SpeedModePacket speed_mode_packet = { };
   PacketHeader packet_header = construct_packet_header(DataType::SpeedModeSwitch);
@@ -95,6 +107,15 @@ UltrasonicSensorData custom_prot::ultrasonic_to_net_order(UltrasonicSensorData s
   return custom_prot::ultrasonic_to_host_order(sensor_data);
 }
 
+AccelerometerData custom_prot::accelerometer_to_host_order(AccelerometerData accel_data) {
+  AccelerometerData data = accel_data;
+  return data;
+}
+
+AccelerometerData custom_prot::accelerometer_to_net_order(AccelerometerData accel_data) {
+  return custom_prot::accelerometer_to_host_order(accel_data);
+}
+
 HeartbeatPacket custom_prot::construct_heartbeat_packet(){
   HeartbeatPacket packet = { };
   packet.packet_header.type = DataType::Heartbeat;
@@ -110,4 +131,3 @@ WifiData custom_prot::wifi_to_host_order(WifiData wifi_data) {
 WifiData custom_prot::wifi_to_net_order(WifiData wifi_data) {
   return custom_prot::wifi_to_host_order(wifi_data);
 }
-

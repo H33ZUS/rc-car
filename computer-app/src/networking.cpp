@@ -406,6 +406,18 @@ namespace net {
                         data_bridge::receive::ultrasonic_data(data);
                         break;
                     }
+                    
+                    //retrieval of sent accelerometer packets with some error handling
+                    case DataType::Accelerometer: {
+                        AccelerometerPacket *packet = (AccelerometerPacket*)(buffer);
+                        if (packet_bytes < sizeof(AccelerometerPacket)) {
+                            std::println("Remaining bytes are smaller than auth packet {}/{}", packet_bytes, sizeof(AccelerometerPacket));
+                            return std::unexpected(Error::PartialRead);
+                        }
+                        AccelerometerData data = custom_prot::accelerometer_to_host_order(packet->accel_data);
+                        data_bridge::receive::accelerometer_data(data);
+                        break;
+                    }
 
                     case DataType::Heartbeat: {
                         heartbeat_header::update_last_response();

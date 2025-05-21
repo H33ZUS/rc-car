@@ -5,6 +5,7 @@
 
 #include "../../shared/network/custom-protocol.h"
 #include "ultrasonic-sensor.h"
+#include "grove-accelerometer.h"
 
 namespace net {
 
@@ -22,6 +23,10 @@ namespace net {
 
   namespace sensor {
     void send_data(const ultrasonic::Data& data);
+  }
+
+  namespace accelerometer {
+    void send_data(const grove_accel::Data& data);
   }
 
   namespace wifi {
