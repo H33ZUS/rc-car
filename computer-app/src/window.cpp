@@ -117,14 +117,12 @@ namespace window {
 
             // Hardcoded constant values
             const float BASE_SCREEN_HEIGHT = 1080.0f;   // Default screen height
-            const float BASE_SCREEN_WIDTH = 1920.0f;    // Default screen width
             const float BASE_FONT_SIZE = 24.0f;         // Default font size
             const float LARGE_FONT_SIZE = 28.0f;        // Large font size
             const float MIN_FONT_SIZE = 12.0f;          // Min font size (for readability if screen size is very small)
 
             // Font scale factor
             height_scale_factor = io.DisplaySize.y / BASE_SCREEN_HEIGHT;
-            width_scale_factor = io.DisplaySize.x / BASE_SCREEN_WIDTH;
 
             // Scaled Font sizes
             float scaled_default_font_size = BASE_FONT_SIZE * height_scale_factor;
