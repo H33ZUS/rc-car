@@ -55,11 +55,6 @@ void loop() {
     //method to send acceleration data to computer app continuously
     grove_accel::send_accel_data();
 
-    if (input_state.forward) {
-        ir_emitter::emit_forward();
-    }
-    #endif // DEBUG
-
     static bool prev_state = false;
     bool is_connected = (millis() - net::heartbeat::get_last_heartbeat()) < 1000;
 
@@ -86,18 +81,6 @@ void loop() {
             ir_emitter::emit_car_signal(data);
             last_ir_send = millis();
         }
-    }
-    if (input_state.left) {
-        ir_emitter::emit_left();
-    }
-    if (input_state.right) {
-        ir_emitter::emit_right();
-    }
-   
-    static int last_send = millis();
-    if (millis()-last_send > 100){
-        last_send = millis();
-        ultrasonic::send_distance();
     }
     
     net::wifi::process_wifi_data();
