@@ -128,10 +128,6 @@ int main(int argc, char** argv) {
 
             ImVec2 position = ImGui::GetCursorScreenPos();
 
-            ui::draw_arrows(input_state, arrow_images);
-
-            ImGui::Separator();
-
             AccelerometerData accel_data = data_bridge::retreive::accelerometer_data();
             ImGui::Text("X-gForce: %f g, Y-gForce: %f g, Z-gForce: %f g", accel_data.x_gforce, accel_data.y_gforce, accel_data.z_gforce);
             
