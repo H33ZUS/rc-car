@@ -99,17 +99,19 @@ namespace ui {
     // displays speed mode buttons
     void draw_speed_mode_buttons(int* speed_mode) {
 
-        float left_padding = 20.0f;
-        float bottom_padding = 20.0f;
+        float scale_factor = window::imgui::get_height_scale_factor();
+
+        float left_padding = 20.0f * scale_factor;
+        float bottom_padding = 20.0f * scale_factor;
 
         ImGuiStyle& style = ImGui::GetStyle();
         float original_frame_padding_x = style.FramePadding.x;
         float original_frame_padding_y = style.FramePadding.y;
         float original_item_spacing_x = style.ItemSpacing.x;
 
-        style.FramePadding.x = 30.0f;
-        style.FramePadding.y = 15.0f;
-        style.ItemSpacing.x = 40.0f;
+        style.FramePadding.x = 20.0f * scale_factor;
+        style.FramePadding.y = 10.0f * scale_factor;
+        style.ItemSpacing.x = 30.0f * scale_factor;
 
         ImGui::PushFont(window::imgui::get_font_large());
 
@@ -125,11 +127,11 @@ namespace ui {
         
         ImGui::Text("Speed Mode:");
         ImGui::NewLine();
-        ImGui::RadioButton("Slow", speed_mode, 0);
+        ImGui::RadioButton(" Slow", speed_mode, 0);
         ImGui::SameLine();
-        ImGui::RadioButton("Medium", speed_mode, 1);
+        ImGui::RadioButton(" Medium", speed_mode, 1);
         ImGui::SameLine();
-        ImGui::RadioButton("Fast", speed_mode, 2);
+        ImGui::RadioButton(" Fast", speed_mode, 2);
 
         ImGui::PopFont();
 
