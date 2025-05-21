@@ -22,6 +22,8 @@ static lcd::connection connection;
 
 #define UDP_PORT 11000
 
+#define RUN_EVERY_X_MS(ms, variable_name ) static long variable_name = millis(); if (millis() - variable_name > ms) { variable_name = millis();
+
 #define BOOL_TO_STR(x) x ? F("1") : F("0")
 // #define DEBUG
 
@@ -53,7 +55,9 @@ void loop() {
     #endif // DEBUG    
 
     //method to send acceleration data to computer app continuously
-    grove_accel::send_accel_data();
+    RUN_EVERY_X_MS(300, accel_timer)
+        grove_accel::send_accel_data();
+    }
 
     static bool prev_state = false;
     bool is_connected = (millis() - net::heartbeat::get_last_heartbeat()) < 1000;
@@ -63,14 +67,9 @@ void loop() {
         net::auth::set_unauthenticated();
     }
 
-    // When did we send the last time
-    static unsigned long last_ir_send = 0;
-    // ms between ir emits
-    static const unsigned long ir_send_spacing = 12;
-
     // Delay so the receiver can decode reliably
     // Sending back-to-back leads to invalid decoding, receiver can't keep up
-    if ((millis() - last_ir_send) > ir_send_spacing) {
+    RUN_EVERY_X_MS(12, last_ir_send)
         uint16_t data = 0;
         if (input_state.forward) data |= IR_FLAG_FORWARD;
         if (input_state.backward) data |= IR_FLAG_DOWN;
@@ -79,19 +78,17 @@ void loop() {
 
         if (data) {
             ir_emitter::emit_car_signal(data);
-            last_ir_send = millis();
         }
     }
     
-    net::wifi::process_wifi_data();
+    RUN_EVERY_X_MS(100, wifi_send)
+        net::wifi::process_wifi_data();
+    }
 
-    static int last_send = millis();
-    if (millis()-last_send > 100){
-        last_send = millis();
+    RUN_EVERY_X_MS(100, ultrasonic_send)
         ultrasonic::send_distance();
     }
 
-    static int last_wifi_check = millis();
     //method call is dependent on the wifi_strength variable, which will give an integer usually between -30 to -90 aprox.
     //This is based on the measure that is being taken, the DBM of the signal strength, where the higher it is, the better.
     //For the purpose of this program, a dbm of -60 or higher is deemed as "good", where the signal is stable enough.
@@ -99,7 +96,7 @@ void loop() {
     //-75 and down is "bad", where delays can be strong and common.
     //This can be experimented with easily by printing the wifi_strength var and trying out the percieved responsiveness
     //and then adjusting the thresholds as desired.
-    if (millis() - last_wifi_check > 3000) {
+    RUN_EVERY_X_MS(3000, wifi_check)
         int wifi_strength = WiFi.RSSI();
         if (wifi_strength > -60 && connection != lcd::connection::good) {
             connection = lcd::connection::good;
@@ -115,8 +112,7 @@ void loop() {
             connection = lcd::connection::bad;
             lcd::wifi_strength_colour(connection);
         }
-        last_wifi_check = millis();
-    };
+    }
 
     lcd::reset_drawing_offsets();
     yield();
