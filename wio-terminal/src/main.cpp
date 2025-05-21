@@ -17,13 +17,13 @@ TFT_eSPI tft;
 
 static lcd::connection connection;
 
-#define WIFI_SSID ""
-#define WIFI_PASSWORD ""
+#define WIFI_SSID "Nonchalant"
+#define WIFI_PASSWORD "hejhejhejdådådå"
 
 #define UDP_PORT 11000
 
 #define BOOL_TO_STR(x) x ? F("1") : F("0")
-// #define DEBUG
+#define DEBUG
 
 void setup() {
     const int serial_baud = 115200;
@@ -55,11 +55,6 @@ void loop() {
     //method to send acceleration data to computer app continuously
     grove_accel::send_accel_data();
 
-    if (input_state.forward) {
-        ir_emitter::emit_forward();
-    }
-    #endif // DEBUG
-
     static bool prev_state = false;
     bool is_connected = (millis() - net::heartbeat::get_last_heartbeat()) < 1000;
 
@@ -87,12 +82,6 @@ void loop() {
             last_ir_send = millis();
         }
     }
-    if (input_state.left) {
-        ir_emitter::emit_left();
-    }
-    if (input_state.right) {
-        ir_emitter::emit_right();
-    }
    
     static int last_send = millis();
     if (millis()-last_send > 100){
@@ -101,12 +90,6 @@ void loop() {
     }
     
     net::wifi::process_wifi_data();
-
-    static int last_send = millis();
-    if (millis()-last_send > 100){
-        last_send = millis();
-        ultrasonic::send_distance();
-    }
 
     static int last_wifi_check = millis();
     //method call is dependent on the wifi_strength variable, which will give an integer usually between -30 to -90 aprox.
