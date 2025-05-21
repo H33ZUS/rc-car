@@ -169,7 +169,6 @@ int main(int argc, char** argv) {
             }
 
             WifiData wifi_data = data_bridge::retreive::dbm_data();
-            ImGui::Text("WiFi DBM: %d", wifi_data.dbm);
             ui::draw_connection_status(wifi_data.dbm);
 
             ui::draw_arrows(input_state, arrow_images);

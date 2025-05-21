@@ -142,22 +142,39 @@ namespace ui {
     void draw_connection_status(long dbm) {
         ImGui::Text("Network Strength: ");
 
-        if (dbm <= -20 && dbm > -70) {
-            ImGui::PushStyleColor(ImGuiCol_Text, color::green);
-            ImGui::Text("Good Connection!");
+        //dbm being less than 0 is a given if data is received. Otherwise, one can assume that it isn't being received.
+        if (dbm < 0) {
+
+            if (dbm <= -20 && dbm > -70) {
+                ImGui::PushStyleColor(ImGuiCol_Text, color::green);
+                ImGui::SameLine();
+                ImGui::Text("Good Connection!");
+                ImGui::PopStyleColor();
+            }
+
+            else if (dbm <= -70 && dbm > -85) {
+                ImGui::PushStyleColor(ImGuiCol_Text, color::yellow);
+                ImGui::SameLine();
+                ImGui::Text("OK Connection!");
+                ImGui::PopStyleColor();
+            }
+
+            else if (dbm <= -85) {
+                ImGui::PushStyleColor(ImGuiCol_Text, color::red);
+                ImGui::SameLine();
+                ImGui::Text("Bad Connection!");
+                ImGui::PopStyleColor();        
+            }
+        }
+        else {
+            ImGui::PushStyleColor(ImGuiCol_Text, color::grey);
+            ImGui::SameLine();
+            ImGui::Text("No Connection Data Received!");
             ImGui::PopStyleColor();
+        
         }
 
-        else if (dbm <= -70 && dbm > -85) {
-            ImGui::PushStyleColor(ImGuiCol_Text, color::yellow);
-            ImGui::Text("OK Connection!");
-            ImGui::PopStyleColor();
-        }
-
-        else if (dbm <= -85) {
-            ImGui::PushStyleColor(ImGuiCol_Text, color::red);
-            ImGui::Text("Bad Connection!");
-            ImGui::PopStyleColor();        
-        }
+        ImGui::SameLine();
+        ImGui::Text(" {%d}", dbm);
     }
 }
