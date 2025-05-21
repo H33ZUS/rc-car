@@ -8,6 +8,8 @@
 #include "networking.h"
 #include "input-handler.h"
 #include "lcd-screen.h"
+#include "grove-accelerometer.h"
+#include "MMA7660.h"
 #include "ultrasonic-sensor.h"
 #include "pins.h"
 
@@ -29,7 +31,7 @@ void setup() {
 
     // Initialize wifi and set up udp socket
     net::init(WIFI_SSID, WIFI_PASSWORD, UDP_PORT);
-
+    grove_accel::initial();
     lcd::init_display();
     ir_emitter::init_ir(WIO_IR);
 
@@ -47,6 +49,15 @@ void loop() {
     lcd::write_label_screen(F("Backward:"), BOOL_TO_STR(input_state.backward));
     lcd::write_label_screen(F("Left:"), BOOL_TO_STR(input_state.left));
     lcd::write_label_screen(F("Right:"), BOOL_TO_STR(input_state.right));
+    grove_accel::serial_print_accel();
+    #endif // DEBUG    
+
+    //method to send acceleration data to computer app continuously
+    grove_accel::send_accel_data();
+
+    if (input_state.forward) {
+        ir_emitter::emit_forward();
+    }
     #endif // DEBUG
 
     static bool prev_state = false;
@@ -75,6 +86,18 @@ void loop() {
             ir_emitter::emit_car_signal(data);
             last_ir_send = millis();
         }
+    }
+    if (input_state.left) {
+        ir_emitter::emit_left();
+    }
+    if (input_state.right) {
+        ir_emitter::emit_right();
+    }
+   
+    static int last_send = millis();
+    if (millis()-last_send > 100){
+        last_send = millis();
+        ultrasonic::send_distance();
     }
     
     net::wifi::process_wifi_data();
