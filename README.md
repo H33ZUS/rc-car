@@ -1,11 +1,20 @@
 # a-car
-This project is focused on building a compact 
-remote-controlled car with built in object detection and 
-acceleration measurement. The car will be controlled via a 
-program on your computer to allow real time interaction and 
-feedback. On the receiving end there is a micro-computer, 
-ultrasonic sensors for object detection and an accelerometer
-for measuring movement.
+The technical purpose of the project is to create a 
+remote-controlled car, that can be controlled via a PC. 
+The controlling of the car will be trough a user interface, 
+where the cars speedmode will be displayed as well as a 
+radar showing information about the distance to nearby 
+obstacles so the driver of the car can steer it by just 
+looking at the UI. 
+
+The general purpose of the car is to create a toy for those 
+who find RC cars interesting as well as programming as 
+all of the program is open source.
+
+One of the key benefits of the project is that it is 
+fun to drive and play around with as well as experiment 
+with the car. 
+
 
 # Build and installation guide
 The project is build with cmake and a c++23 complient compiler, of your choice. \
