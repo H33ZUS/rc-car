@@ -45,12 +45,12 @@ namespace ui {
         float bottom_row_start_x = content_region_max.x - bottom_row_width - padding_right;
 
         // Get the starting x position of the top row
-        float up_arrow_start_x = bottom_row_start_x + left_right_arrow_width + (spacing_x / 2);
+        float up_arrow_start_x = bottom_row_start_x + left_right_arrow_width + (spacing_x / scale_factor);
 
-        up_arrow_start_x = std::roundf(up_arrow_start_x);
-        top_row_y = std::roundf(top_row_y);
-        bottom_row_start_x = std::roundf(bottom_row_start_x);
-        bottom_row_y = std::roundf(bottom_row_y);
+        up_arrow_start_x = std::floorf(up_arrow_start_x);
+        top_row_y = std::floorf(top_row_y);
+        bottom_row_start_x = std::floorf(bottom_row_start_x);
+        bottom_row_y = std::floorf(bottom_row_y);
 
         // Draw the up arrow
         ImGui::SetCursorPos(ImVec2(up_arrow_start_x, top_row_y));
