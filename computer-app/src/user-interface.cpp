@@ -7,6 +7,7 @@
 #include "data-bridge.h"
 
 #include <print>
+#include <cmath>
 
 namespace ui {
     // draws image on the imgui screen
@@ -45,6 +46,11 @@ namespace ui {
 
         // Get the starting x position of the top row
         float up_arrow_start_x = bottom_row_start_x + left_right_arrow_width + (spacing_x / 2);
+
+        up_arrow_start_x = std::roundf(up_arrow_start_x);
+        top_row_y = std::roundf(top_row_y);
+        bottom_row_start_x = std::roundf(bottom_row_start_x);
+        bottom_row_y = std::roundf(bottom_row_y);
 
         // Draw the up arrow
         ImGui::SetCursorPos(ImVec2(up_arrow_start_x, top_row_y));
