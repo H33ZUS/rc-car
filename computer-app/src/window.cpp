@@ -86,29 +86,77 @@ namespace window {
     }
 
     namespace imgui {
-        ImFont* FontBase = nullptr;
+        ImFont* FontBase = nullptr;     // default font
+        ImFont* FontLarge = nullptr;    // used for speed mode buttons
+
+        float height_scale_factor = 1.0f;
+        float width_scale_factor = 1.0f;
 
         // Sets up the imgui context and io configflags
         void setup_context() {
             IMGUI_CHECKVERSION();
             ImGui::CreateContext();
             ImGuiIO& io = ImGui::GetIO();
-            io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable Keyboard Controls
+            io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;        // Enable Keyboard Controls
             // io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable Gamepad Controls
+
+            // Getting the screen height
+            SDL_DisplayID display_id = SDL_GetPrimaryDisplay();
+            if (display_id == 0) {
+                fprintf(stderr, "Error: Could not get primary display for font scaling: %s\n", SDL_GetError());
+                io.DisplaySize = ImVec2(1920.0f, 1080.0f); // Default screen resolution
+            } else {
+                const SDL_DisplayMode *display_mode_ptr = SDL_GetCurrentDisplayMode(display_id);
+                if (display_mode_ptr == NULL) {
+                    fprintf(stderr, "Error: Could not get current display mode for font scaling: %s\n", SDL_GetError());
+                    io.DisplaySize = ImVec2(1920.0f, 1080.0f); // Default screen resolution
+                } else {
+                    io.DisplaySize = ImVec2((float) display_mode_ptr->w, (float) display_mode_ptr->h); // scaled screen resolution
+                }
+            }
+
+            // Hardcoded constant values
+            const float BASE_SCREEN_HEIGHT = 1080.0f;   // Default screen height
+            const float BASE_SCREEN_WIDTH = 1920.0f;    // Default screen width
+            const float BASE_FONT_SIZE = 24.0f;         // Default font size
+            const float LARGE_FONT_SIZE = 28.0f;        // Large font size
+            const float MIN_FONT_SIZE = 12.0f;          // Min font size (for readability if screen size is very small)
+
+            // Font scale factor
+            height_scale_factor = io.DisplaySize.y / BASE_SCREEN_HEIGHT;
+            width_scale_factor = io.DisplaySize.x / BASE_SCREEN_WIDTH;
+
+            // Scaled Font sizes
+            float scaled_default_font_size = BASE_FONT_SIZE * height_scale_factor;
+            float scaled_large_font_size = LARGE_FONT_SIZE * height_scale_factor;
+
+            scaled_default_font_size = std::max(scaled_default_font_size, MIN_FONT_SIZE);
+            scaled_large_font_size = std::max(scaled_large_font_size, MIN_FONT_SIZE);
 
             io.Fonts->Clear(); // Clear any default fonts loaded
 
+            // Load base font
             const char* font_path = "fonts/tahoma.ttf";
             FILE* font_file = fopen(font_path, "rb");
             if (font_file) {
                 fclose(font_file);
-                FontBase = io.Fonts->AddFontFromFileTTF(font_path, 28.0f);
+                FontBase = io.Fonts->AddFontFromFileTTF(font_path, scaled_default_font_size);
             } else {
-                fprintf(stderr, "Error: Font file not found: %s\n", font_path);
+                fprintf(stderr, "Error: Font file not found: %s. Using default font.\n", font_path);
                 FontBase = io.Fonts->AddFontDefault();
             }
 
-            FontBase = io.Fonts->AddFontFromFileTTF(font_path, 28.0f);
+            // Load large font for speed mode buttons
+            font_file = fopen(font_path, "rb");
+            if (font_file) {
+                fclose(font_file);
+                FontLarge = io.Fonts->AddFontFromFileTTF(font_path, scaled_large_font_size);
+            } else {
+                fprintf(stderr, "Error: Font file not found: %s. Using default font.\n", font_path);
+                FontLarge = io.Fonts->AddFontDefault();
+            }
+
+            io.Fonts->Build();
 
             io.FontDefault = FontBase;
         }
@@ -122,6 +170,18 @@ namespace window {
         // Applies colorscheme to imgui
         void set_style() {
             ImGui::StyleColorsDark();
+        }
+
+        ImFont* get_font_large() { 
+            return FontLarge;
+        }
+
+        float get_height_scale_factor() {
+            return height_scale_factor;
+        }
+
+        float get_width_scale_factor() {
+            return width_scale_factor;
         }
     }
 

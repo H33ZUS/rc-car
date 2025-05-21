@@ -14,10 +14,6 @@
 
 #include "heartbeat.h"
 
-
-
-
-
 // Main code
 int main(int argc, char** argv) {
 
@@ -117,32 +113,28 @@ int main(int argc, char** argv) {
             ImGui::SetNextWindowPos(viewport->WorkPos);
             ImGui::SetNextWindowSize(viewport->WorkSize);
 
-            ImGui::Begin("CAR-E PC", &p_open, ImGuiWindowFlags_NoCollapse);
+            ImGuiWindowFlags window_flags = 0;
+            window_flags |= ImGuiWindowFlags_NoCollapse;
+            window_flags |= ImGuiWindowFlags_NoResize;
+
+            ImGui::Begin("CAR-E PC", &p_open, window_flags);
 
             ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
 
             ui::draw_network_connection();
             ImGui::Text("Avg input latency: %d ms", net::latency::get_avg_input_latency());
 
-            ImGui::Separator();
-
-            ui::draw_speed_mode_buttons(&speed_mode);
-
-            ImGui::Separator();
+            ImGui::Text(std::format("Current Speed Mode Value: {}", speed_mode).c_str());
 
             ImVec2 position = ImGui::GetCursorScreenPos();
-
-            ui::draw_arrows(input_state, arrow_images);
-
-            ImGui::Separator();
 
             AccelerometerData accel_data = data_bridge::retreive::accelerometer_data();
             ImGui::Text("X-gForce: %f g, Y-gForce: %f g, Z-gForce: %f g", accel_data.x_gforce, accel_data.y_gforce, accel_data.z_gforce);
             
             UltrasonicSensorData sensor_data = data_bridge::retreive::ultrasonic_data();
             
-            //ImVec2 position = ImGui::GetCursorScreenPos();
-            radar::set_values(sensor_data, position, 1080, 1920);
+            ImVec2 window_size = ImGui::GetWindowSize();
+            radar::set_values(sensor_data, position, window_size.y, window_size.x);
 
             ImVec2 center = radar::center();
 
@@ -179,6 +171,10 @@ int main(int argc, char** argv) {
             WifiData wifi_data = data_bridge::retreive::dbm_data();
             ImGui::Text("WiFi DBM: %d", wifi_data.dbm);
             ui::draw_connection_status(wifi_data.dbm);
+
+            ui::draw_arrows(input_state, arrow_images);
+
+            ui::draw_speed_mode_buttons(&speed_mode);
             
             ImGui::End();
         }
@@ -190,7 +186,6 @@ int main(int argc, char** argv) {
         // Renders the frame
         window::rendering::end_frame();
     }
-    
 
     // Cleanup all the graphical resources before exit
     window::cleanup();
@@ -200,4 +195,3 @@ int main(int argc, char** argv) {
 
     return 0;
 }
-
