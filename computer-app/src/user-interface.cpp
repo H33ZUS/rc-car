@@ -79,27 +79,34 @@ namespace ui {
 
             if (dbm <= -20 && dbm > -70) {
                 ImGui::PushStyleColor(ImGuiCol_Text, color::green);
+                ImGui::SameLine();
                 ImGui::Text("Good Connection!");
                 ImGui::PopStyleColor();
             }
 
             else if (dbm <= -70 && dbm > -85) {
                 ImGui::PushStyleColor(ImGuiCol_Text, color::yellow);
+                ImGui::SameLine();
                 ImGui::Text("OK Connection!");
                 ImGui::PopStyleColor();
             }
 
             else if (dbm <= -85) {
                 ImGui::PushStyleColor(ImGuiCol_Text, color::red);
+                ImGui::SameLine();
                 ImGui::Text("Bad Connection!");
                 ImGui::PopStyleColor();        
             }
         }
         else {
             ImGui::PushStyleColor(ImGuiCol_Text, color::grey);
+            ImGui::SameLine();
             ImGui::Text("No Connection Data Received!");
             ImGui::PopStyleColor();
         
         }
+
+        ImGui::SameLine();
+        ImGui::Text(" {%d}", dbm);
     }
 }
