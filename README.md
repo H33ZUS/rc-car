@@ -39,8 +39,6 @@ The project is built with cmake and a c++23 compliant compiler, of your choice. 
 
 # Project: Computer App
 
----
-
 ## Platform-Specific Setup
 
 ### 🪟 Windows
@@ -119,8 +117,6 @@ The following steps apply once your platform-specific setup (dependencies/prereq
 
 # Project: Car Arduino
 
----
-
 ## **Dependencies**  
 
 * [PlatformIO](https://platformio.org/) 
@@ -170,8 +166,6 @@ The following steps apply once your platform-specific setup (dependencies/prereq
     ```
 
 # Team contributions
-
----
 
 ##### Elias Räisänen Lundqvist:
 * CI
