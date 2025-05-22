@@ -59,7 +59,7 @@ enum SpeedModeData {
 };
 
 struct WifiData {
-  uint32_t dbm;
+  int32_t dbm;
 };
 
 // Important to make sure we have no padding
