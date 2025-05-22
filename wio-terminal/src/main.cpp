@@ -17,8 +17,8 @@ TFT_eSPI tft;
 
 static lcd::connection connection;
 
-#define WIFI_SSID ""
-#define WIFI_PASSWORD ""
+#define WIFI_SSID "Nonchalant"
+#define WIFI_PASSWORD "hejhejhejdådådå"
 
 #define UDP_PORT 11000
 
