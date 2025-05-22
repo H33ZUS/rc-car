@@ -146,8 +146,6 @@ The following steps apply once your platform-specific setup (dependencies/prereq
 
 # Project: Wio Terminal
 
----
-
 ##  **Dependencies**  
 
 * [PlatformIO](https://platformio.org/) 
