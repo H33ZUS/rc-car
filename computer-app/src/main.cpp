@@ -9,6 +9,10 @@
 #include <cstdint>
 #include <cstdlib>
 #include <print>
+#include <cmath>
+
+#include "heartbeat.h"
+#include "stability-check.h"
 
 // Main code
 int main(int argc, char** argv) {
@@ -127,8 +131,9 @@ int main(int argc, char** argv) {
 
             ui::draw_radar(sensor_data);
 
-            AccelerometerData accel_data = data_bridge::retreive::accelerometer_data();
-            ImGui::Text("X-gForce: %f g, Y-gForce: %f g, Z-gForce: %f g", accel_data.x_gforce, accel_data.y_gforce, accel_data.z_gforce);
+            ImGui::Text("X-gForce: %.2f g, Y-gForce: %.2f g, Z-gForce: %.2f g", accel_stability::return_axis_gforce('x'), accel_stability::return_axis_gforce('y'), accel_stability::return_axis_gforce('z'));
+
+            ImGui::Text("Stability status: %s", accel_stability::stability_check());
 
             ImGui::Text("Left: %d cm, Right: %d cm, Straight %d cm", sensor_data.left, sensor_data.right, sensor_data.straight);
             

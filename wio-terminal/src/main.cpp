@@ -22,7 +22,8 @@ static lcd::connection connection;
 
 #define UDP_PORT 11000
 
-#define RUN_EVERY_X_MS(ms, variable_name ) static long variable_name = millis(); if (millis() - variable_name > ms) { variable_name = millis();
+#define RUN_EVERY_X_MS(ms, variable_name ) static long variable_name = millis(); \
+        if (millis() - variable_name > ms) { variable_name = millis();
 
 #define BOOL_TO_STR(x) x ? F("1") : F("0")
 // #define DEBUG
