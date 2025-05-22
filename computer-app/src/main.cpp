@@ -1,11 +1,10 @@
-#include "window.h"
+#include "data-bridge.h"
+#include "heartbeat.h"
+#include "network-initialization.h"
 #include "timer.h"
 #include "user-interface.h"
-#include "data-bridge.h"
-#include "radar-logic.h"
-#include "network-initialization.h"
+#include "window.h"
 
-#include "color.h"
 #include "imgui.h"
 #include <cstdint>
 #include <cstdlib>
@@ -127,11 +126,14 @@ int main(int argc, char** argv) {
             ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
 
             ui::draw_network_connection();
+
             ImGui::Text("Avg input latency: %d ms", net::latency::get_avg_input_latency());
 
             ImGui::Text(std::format("Current Speed Mode Value: {}", speed_mode).c_str());
 
-            ImVec2 position = ImGui::GetCursorScreenPos();
+            UltrasonicSensorData sensor_data = data_bridge::retreive::ultrasonic_data();
+
+            ui::draw_radar(sensor_data);
 
             AccelerometerData accel_data = data_bridge::retreive::accelerometer_data();
             float x_gforce_rounded = roundf(accel_data.x_gforce * 100) / 100;
@@ -159,40 +161,13 @@ int main(int argc, char** argv) {
 
             ImGui::Text("Stability status: %s", suspect_tilt_status);
             
-            UltrasonicSensorData sensor_data = data_bridge::retreive::ultrasonic_data();
-            
-            ImVec2 window_size = ImGui::GetWindowSize();
-            radar::set_values(sensor_data, position, window_size.y, window_size.x);
-
-            ImVec2 center = radar::center();
-
-            //draws background circle and inner dot
-            float radius = radar::radius();
-            ImGui::GetWindowDrawList()->AddCircleFilled(center, radius, color::IM::radar_green);
-            ImGui::GetWindowDrawList()->AddCircleFilled(center, 2, color::IM::radar_outline);
-
-            //draws rings
-            for (int i = 0; i < 6; i++) {
-                float inner_radius = radar::inner_radius(i);
-                ImGui::GetWindowDrawList()->AddCircle(center, inner_radius , color::IM::radar_outline,50,  3.0f);
-            }
-
-            // draw obstacle position
-            for (int i = 0; i < 3; i++ ) {
-                radar::ObstacleLine obstacle = radar::obstacle(i);
-                ImGui::GetWindowDrawList()->AddLine(obstacle.start, obstacle.end, color::IM::red, 5.0f);
-            } 
+            ImGui::Text("X-gForce: %f g, Y-gForce: %f g, Z-gForce: %f g", accel_data.x_gforce, accel_data.y_gforce, accel_data.z_gforce);
 
             ImGui::Text("Left: %d cm, Right: %d cm, Straight %d cm", sensor_data.left, sensor_data.right, sensor_data.straight);
-            if (sensor_data.left < 10 || sensor_data.right < 10 || sensor_data.straight < 10) {
-
-                if (net::auth::is_authenticated() && (sensor_data.left != 0 || sensor_data.right != 0 || sensor_data.straight != 0)) {
-                    ImGui::OpenPopup("Object detected");
             
-                    if (ImGui::BeginPopupModal("Object detected", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
-                        ImGui::Text("Danger, you are close to something!");
-                        ImGui::EndPopup();
-                    }
+            if (sensor_data.left < 10 || sensor_data.right < 10 || sensor_data.straight < 10) {
+                if (net::auth::is_authenticated() && (sensor_data.left != 0 || sensor_data.right != 0 || sensor_data.straight != 0)) {
+                    ui::draw_danger_notification();
                 }
             }
 
