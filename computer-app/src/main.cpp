@@ -10,13 +10,9 @@
 #include <cstdlib>
 #include <print>
 #include <cmath>
-#include <math.h>
 
 #include "heartbeat.h"
-
-bool suspect_tilt;
-
-const char* suspect_tilt_status;
+#include "stability-check.h"
 
 // Main code
 int main(int argc, char** argv) {
@@ -135,31 +131,7 @@ int main(int argc, char** argv) {
 
             ui::draw_radar(sensor_data);
 
-            AccelerometerData accel_data = data_bridge::retreive::accelerometer_data();
-            float x_gforce_rounded = roundf(accel_data.x_gforce * 100) / 100;
-            float y_gforce_rounded = roundf(accel_data.y_gforce * 100) / 100;
-            float z_gforce_rounded = roundf(accel_data.z_gforce * 100) / 100;
-
-            ImGui::Text("X-gForce: %.2f g, Y-gForce: %.2f g, Z-gForce: %.2f g", x_gforce_rounded, y_gforce_rounded, z_gforce_rounded);
-        
-            static auto stability_check = timer::now();
-            if (y_gforce_rounded < -0.15 || y_gforce_rounded > 0.15) {
-                if (timer::duration_millis(stability_check, timer::now()) > 1000) {
-                    suspect_tilt = true;
-                }
-            }
-            else {
-                suspect_tilt = false;
-            }
-
-            if (suspect_tilt == true) {
-                suspect_tilt_status = "Bad Stability";
-            }
-            else {
-                suspect_tilt_status = "Ok Stability";
-            }
-
-            ImGui::Text("Stability status: %s", suspect_tilt_status);
+            accel_stability::stability_check();
 
             ImGui::Text("Left: %d cm, Right: %d cm, Straight %d cm", sensor_data.left, sensor_data.right, sensor_data.straight);
             

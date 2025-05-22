@@ -11,6 +11,7 @@ Set(SOURCES
   heartbeat.cpp
   rader-logic.cpp
   network-initialization.cpp
+  stability-check.cpp
   ${SHARED_DIR}/network/network-utils.cpp
   ${SHARED_DIR}/network/custom-protocol.cpp
 )
