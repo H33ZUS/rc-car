@@ -7,6 +7,7 @@
 #include "data-bridge.h"
 
 #include <print>
+#include <cmath>
 
 namespace ui {
     // draws image on the imgui screen
@@ -15,24 +16,26 @@ namespace ui {
         // Get the max content region of the ImGui screen ((x, y) coordinates of the bottom right corner)
         ImVec2 content_region_max = ImGui::GetContentRegionMax();
 
+        float scale_factor = window::imgui::get_height_scale_factor();
+
         // Get the width and height for up and down arrows
-        float up_down_arrow_width = (float) arrow_images.arrow_up.image_width;
-        float up_down_arrow_height = (float) arrow_images.arrow_up.image_height;
+        float up_down_arrow_width = ((float) arrow_images.arrow_up.image_width / 1.5f) * scale_factor;
+        float up_down_arrow_height = ((float) arrow_images.arrow_up.image_height / 1.5f) * scale_factor;
 
         // Get the width and height for left and right arrows
-        float left_right_arrow_width = (float)arrow_images.arrow_left.image_width;
-        float left_right_arrow_height = (float)arrow_images.arrow_left.image_height;
+        float left_right_arrow_width = ((float)arrow_images.arrow_left.image_width / 1.5f) * scale_factor;
+        float left_right_arrow_height = ((float)arrow_images.arrow_left.image_height / 1.5f) * scale_factor;
 
         // Get the spacing between the arrows
-        float spacing_x = ImGui::GetStyle().ItemSpacing.x;
-        float spacing_y = ImGui::GetStyle().ItemSpacing.y;
+        float spacing_x = ImGui::GetStyle().ItemSpacing.x * scale_factor;
+        float spacing_y = ImGui::GetStyle().ItemSpacing.y * scale_factor;
 
         // Get the total width of the bottom row (3 arrows + 2 spacings)
         float bottom_row_width = (left_right_arrow_width * 2) + up_down_arrow_width + (spacing_x * 2);
 
         // Padding is needed so the arrows are not directly aligned to the edges of the screen
-        float padding_right = 20.0f;
-        float padding_bottom = 20.0f;
+        float padding_right = 20.0f * scale_factor;
+        float padding_bottom = 20.0f * scale_factor;
 
         // Get the y position of the top and bottom row
         float bottom_row_y = content_region_max.y - up_down_arrow_height - padding_bottom;
@@ -42,10 +45,12 @@ namespace ui {
         float bottom_row_start_x = content_region_max.x - bottom_row_width - padding_right;
 
         // Get the starting x position of the top row
-        float bottom_row_center_x = bottom_row_start_x + left_right_arrow_width + spacing_x + (up_down_arrow_width / 2.0f);
-        float up_arrow_start_x = bottom_row_center_x - (up_down_arrow_width / 2.0f);
+        float up_arrow_start_x = bottom_row_start_x + left_right_arrow_width + (spacing_x / scale_factor);
 
-        ImGui::NewLine();
+        up_arrow_start_x = std::floorf(up_arrow_start_x);
+        top_row_y = std::floorf(top_row_y);
+        bottom_row_start_x = std::floorf(bottom_row_start_x);
+        bottom_row_y = std::floorf(bottom_row_y);
 
         // Draw the up arrow
         ImGui::SetCursorPos(ImVec2(up_arrow_start_x, top_row_y));
@@ -100,20 +105,25 @@ namespace ui {
     // displays speed mode buttons
     void draw_speed_mode_buttons(int* speed_mode) {
 
-        float left_padding = 20.0f;
-        float bottom_padding = 20.0f;
+        float scale_factor = window::imgui::get_height_scale_factor();
 
+        float left_padding = 20.0f * scale_factor;
+        float bottom_padding = 20.0f * scale_factor;
+
+        // Make style elements for buttons bigger
         ImGuiStyle& style = ImGui::GetStyle();
         float original_frame_padding_x = style.FramePadding.x;
         float original_frame_padding_y = style.FramePadding.y;
         float original_item_spacing_x = style.ItemSpacing.x;
 
-        style.FramePadding.x = 30.0f;
-        style.FramePadding.y = 15.0f;
-        style.ItemSpacing.x = 40.0f;
+        style.FramePadding.x = 20.0f * scale_factor;
+        style.FramePadding.y = 10.0f * scale_factor;
+        style.ItemSpacing.x = 30.0f * scale_factor;
 
+        // Make the font larger
         ImGui::PushFont(window::imgui::get_font_large());
 
+        // Calculate height coordinate
         float speed_mode_label_height = ImGui::GetTextLineHeightWithSpacing();
         float radio_button_row_height = ImGui::GetFrameHeight(); 
 
@@ -122,18 +132,21 @@ namespace ui {
         ImVec2 content_region_max = ImGui::GetWindowContentRegionMax(); // Bottom-right corner of the window's content area
         float target_y = content_region_max.y - total_block_height - bottom_padding;
 
+        // Draw speed mode buttons
         ImGui::SetCursorPos(ImVec2(left_padding, target_y));
         
         ImGui::Text("Speed Mode:");
         ImGui::NewLine();
-        ImGui::RadioButton("Slow", speed_mode, 0);
+        ImGui::RadioButton(" Slow", speed_mode, 0);
         ImGui::SameLine();
-        ImGui::RadioButton("Medium", speed_mode, 1);
+        ImGui::RadioButton(" Medium", speed_mode, 1);
         ImGui::SameLine();
-        ImGui::RadioButton("Fast", speed_mode, 2);
+        ImGui::RadioButton(" Fast", speed_mode, 2);
 
+        // Reset font to default size
         ImGui::PopFont();
 
+        // Reset style changes to default
         style.FramePadding.x = original_frame_padding_x;
         style.FramePadding.y = original_frame_padding_y;
         style.ItemSpacing.x = original_item_spacing_x;
