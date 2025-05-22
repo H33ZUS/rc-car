@@ -160,8 +160,6 @@ int main(int argc, char** argv) {
             }
 
             ImGui::Text("Stability status: %s", suspect_tilt_status);
-            
-            ImGui::Text("X-gForce: %f g, Y-gForce: %f g, Z-gForce: %f g", accel_data.x_gforce, accel_data.y_gforce, accel_data.z_gforce);
 
             ImGui::Text("Left: %d cm, Right: %d cm, Straight %d cm", sensor_data.left, sensor_data.right, sensor_data.straight);
             
