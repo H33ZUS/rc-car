@@ -18,6 +18,20 @@ with the car.
 # Hardware and software architecture
 ![architetcture](/git-resources/architetcture.jpg)
 
+# Wio setup guide
+There are two steps to setting up the Wio. 
+1. #### Connect sensors to the Wio.
+   For the code to work the sensors need to be set up properly and connected to the right pins. A guide for this can be found [here](https://git.chalmers.se/courses/dit113/2025/group-7/a-car/-/wikis/System-Architecture/Wio-terminal-pins) 
+
+
+2. #### Setup Wifi SSID and password in wio-terminal/main.cpp.
+
+They can be found at the top of the main file.
+```cpp
+#define WIFI_SSID ""
+#define WIFI_PASSWORD ""
+```
+
 
 # Build and installation guide
 The project is build with cmake and a c++23 compliant compiler, of your choice. \
