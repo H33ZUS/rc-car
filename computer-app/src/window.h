@@ -1,4 +1,8 @@
+#ifndef WINDOW_H
+#define WINDOW_H
+
 #include <SDL3/SDL.h>
+#include "imgui.h"
 
 namespace window {
     namespace SDL {
@@ -14,6 +18,12 @@ namespace window {
         };
 
         Image load_texture(const char* file_path);
+    }
+
+    namespace imgui {
+        ImFont* get_font_large();
+
+        float get_height_scale_factor();
     }
 
     namespace rendering {
@@ -41,3 +51,4 @@ namespace window {
 
 }
 
+#endif // WINDOW_H

@@ -7,40 +7,82 @@
 #include "data-bridge.h"
 
 #include <print>
+#include <cmath>
 
 namespace ui {
     // draws image on the imgui screen
     void draw_arrows(input_handler::InputState input_state, ArrowImages arrow_images) {
 
-        ImGui::NewLine();
-        ImGui::SetCursorPosX(200.0f / 2.0f);
+        // Get the max content region of the ImGui screen ((x, y) coordinates of the bottom right corner)
+        ImVec2 content_region_max = ImGui::GetContentRegionMax();
 
+        float scale_factor = window::imgui::get_height_scale_factor();
+
+        // Get the width and height for up and down arrows
+        float up_down_arrow_width = ((float) arrow_images.arrow_up.image_width / 1.5f) * scale_factor;
+        float up_down_arrow_height = ((float) arrow_images.arrow_up.image_height / 1.5f) * scale_factor;
+
+        // Get the width and height for left and right arrows
+        float left_right_arrow_width = ((float)arrow_images.arrow_left.image_width / 1.5f) * scale_factor;
+        float left_right_arrow_height = ((float)arrow_images.arrow_left.image_height / 1.5f) * scale_factor;
+
+        // Get the spacing between the arrows
+        float spacing_x = ImGui::GetStyle().ItemSpacing.x * scale_factor;
+        float spacing_y = ImGui::GetStyle().ItemSpacing.y * scale_factor;
+
+        // Get the total width of the bottom row (3 arrows + 2 spacings)
+        float bottom_row_width = (left_right_arrow_width * 2) + up_down_arrow_width + (spacing_x * 2);
+
+        // Padding is needed so the arrows are not directly aligned to the edges of the screen
+        float padding_right = 20.0f * scale_factor;
+        float padding_bottom = 20.0f * scale_factor;
+
+        // Get the y position of the top and bottom row
+        float bottom_row_y = content_region_max.y - up_down_arrow_height - padding_bottom;
+        float top_row_y = bottom_row_y - up_down_arrow_height - spacing_y;
+
+        // Get the starting x position of the bottom row
+        float bottom_row_start_x = content_region_max.x - bottom_row_width - padding_right;
+
+        // Get the starting x position of the top row
+        float up_arrow_start_x = bottom_row_start_x + left_right_arrow_width + (spacing_x / scale_factor);
+
+        up_arrow_start_x = std::floorf(up_arrow_start_x);
+        top_row_y = std::floorf(top_row_y);
+        bottom_row_start_x = std::floorf(bottom_row_start_x);
+        bottom_row_y = std::floorf(bottom_row_y);
+
+        // Draw the up arrow
+        ImGui::SetCursorPos(ImVec2(up_arrow_start_x, top_row_y));
         if (input_state.forward == 1) {
-            ImGui::Image((ImTextureID)arrow_images.arrow_up.texture, ImVec2((float)arrow_images.arrow_up.image_width / 2.0f, (float)arrow_images.arrow_up.image_height / 2.0f));
+            ImGui::Image((ImTextureID)arrow_images.arrow_up.texture, ImVec2(up_down_arrow_width, up_down_arrow_height));
         } else {
-            ImGui::Image((ImTextureID)arrow_images.arrow_up_pressed.texture, ImVec2((float)arrow_images.arrow_up_pressed.image_width / 2.0f, (float)arrow_images.arrow_up_pressed.image_height / 2.0f));
+            ImGui::Image((ImTextureID)arrow_images.arrow_up_pressed.texture, ImVec2(up_down_arrow_width, up_down_arrow_height));
         }
 
+        // Draw the left, down and right arrows
+        ImGui::SetCursorPos(ImVec2(bottom_row_start_x, bottom_row_y));
+
         if (input_state.left == 1) {
-            ImGui::Image((ImTextureID)arrow_images.arrow_left.texture, ImVec2((float)arrow_images.arrow_left.image_width / 2.0f, (float)arrow_images.arrow_left.image_height / 2.0f));
+            ImGui::Image((ImTextureID)arrow_images.arrow_left.texture, ImVec2(left_right_arrow_width, left_right_arrow_height));
         } else {
-            ImGui::Image((ImTextureID)arrow_images.arrow_left_pressed.texture, ImVec2((float)arrow_images.arrow_left_pressed.image_width / 2.0f, (float)arrow_images.arrow_left_pressed.image_height / 2.0f));
+            ImGui::Image((ImTextureID)arrow_images.arrow_left_pressed.texture, ImVec2(left_right_arrow_width, left_right_arrow_height));
         }
 
         ImGui::SameLine();
 
         if (input_state.backward == 1) {
-            ImGui::Image((ImTextureID)arrow_images.arrow_down.texture, ImVec2((float)arrow_images.arrow_down.image_width / 2.0f, (float)arrow_images.arrow_down.image_height / 2.0f));
+            ImGui::Image((ImTextureID)arrow_images.arrow_down.texture, ImVec2(up_down_arrow_width, up_down_arrow_height));
         } else {
-            ImGui::Image((ImTextureID)arrow_images.arrow_down_pressed.texture, ImVec2((float)arrow_images.arrow_down_pressed.image_width / 2.0f, (float)arrow_images.arrow_down_pressed.image_height / 2.0f));
+            ImGui::Image((ImTextureID)arrow_images.arrow_down_pressed.texture, ImVec2(up_down_arrow_width, up_down_arrow_height));
         }
 
         ImGui::SameLine();
 
         if (input_state.right == 1) {
-            ImGui::Image((ImTextureID)arrow_images.arrow_right.texture, ImVec2((float)arrow_images.arrow_right.image_width / 2.0f, (float)arrow_images.arrow_right.image_height / 2.0f));
+            ImGui::Image((ImTextureID)arrow_images.arrow_right.texture, ImVec2(left_right_arrow_width, left_right_arrow_height));
         } else {
-            ImGui::Image((ImTextureID)arrow_images.arrow_right_pressed.texture, ImVec2((float)arrow_images.arrow_right_pressed.image_width / 2.0f, (float)arrow_images.arrow_right_pressed.image_height / 2.0f));
+            ImGui::Image((ImTextureID)arrow_images.arrow_right_pressed.texture, ImVec2(left_right_arrow_width, left_right_arrow_height));
         }
     }
 
@@ -62,34 +104,90 @@ namespace ui {
 
     // displays speed mode buttons
     void draw_speed_mode_buttons(int* speed_mode) {
+
+        float scale_factor = window::imgui::get_height_scale_factor();
+
+        float left_padding = 20.0f * scale_factor;
+        float bottom_padding = 20.0f * scale_factor;
+
+        // Make style elements for buttons bigger
+        ImGuiStyle& style = ImGui::GetStyle();
+        float original_frame_padding_x = style.FramePadding.x;
+        float original_frame_padding_y = style.FramePadding.y;
+        float original_item_spacing_x = style.ItemSpacing.x;
+
+        style.FramePadding.x = 20.0f * scale_factor;
+        style.FramePadding.y = 10.0f * scale_factor;
+        style.ItemSpacing.x = 30.0f * scale_factor;
+
+        // Make the font larger
+        ImGui::PushFont(window::imgui::get_font_large());
+
+        // Calculate height coordinate
+        float speed_mode_label_height = ImGui::GetTextLineHeightWithSpacing();
+        float radio_button_row_height = ImGui::GetFrameHeight(); 
+
+        float total_block_height = (speed_mode_label_height * 2) + style.ItemSpacing.y + radio_button_row_height + style.ItemSpacing.y;
+
+        ImVec2 content_region_max = ImGui::GetWindowContentRegionMax(); // Bottom-right corner of the window's content area
+        float target_y = content_region_max.y - total_block_height - bottom_padding;
+
+        // Draw speed mode buttons
+        ImGui::SetCursorPos(ImVec2(left_padding, target_y));
+        
         ImGui::Text("Speed Mode:");
-        ImGui::RadioButton("Slow", speed_mode, 0);
+        ImGui::NewLine();
+        ImGui::RadioButton(" Slow", speed_mode, 0);
         ImGui::SameLine();
-        ImGui::RadioButton("Medium", speed_mode, 1);
+        ImGui::RadioButton(" Medium", speed_mode, 1);
         ImGui::SameLine();
-        ImGui::RadioButton("Fast", speed_mode, 2);
-        ImGui::Text(std::format("Current Speed Mode Value: {}", *speed_mode).c_str());
+        ImGui::RadioButton(" Fast", speed_mode, 2);
+
+        // Reset font to default size
+        ImGui::PopFont();
+
+        // Reset style changes to default
+        style.FramePadding.x = original_frame_padding_x;
+        style.FramePadding.y = original_frame_padding_y;
+        style.ItemSpacing.x = original_item_spacing_x;
     }
 
     void draw_connection_status(long dbm) {
         ImGui::Text("Network Strength: ");
 
-        if (dbm <= -20 && dbm > -70) {
-            ImGui::PushStyleColor(ImGuiCol_Text, color::green);
-            ImGui::Text("Good Connection!");
+        //dbm being less than 0 is a given if data is received. Otherwise, one can assume that it isn't being received.
+        if (dbm < 0) {
+
+            if (dbm <= -20 && dbm > -70) {
+                ImGui::PushStyleColor(ImGuiCol_Text, color::green);
+                ImGui::SameLine();
+                ImGui::Text("Good Connection!");
+                ImGui::PopStyleColor();
+            }
+
+            else if (dbm <= -70 && dbm > -85) {
+                ImGui::PushStyleColor(ImGuiCol_Text, color::yellow);
+                ImGui::SameLine();
+                ImGui::Text("OK Connection!");
+                ImGui::PopStyleColor();
+            }
+
+            else if (dbm <= -85) {
+                ImGui::PushStyleColor(ImGuiCol_Text, color::red);
+                ImGui::SameLine();
+                ImGui::Text("Bad Connection!");
+                ImGui::PopStyleColor();        
+            }
+        }
+        else {
+            ImGui::PushStyleColor(ImGuiCol_Text, color::grey);
+            ImGui::SameLine();
+            ImGui::Text("No Connection Data Received!");
             ImGui::PopStyleColor();
+        
         }
 
-        else if (dbm <= -70 && dbm > -85) {
-            ImGui::PushStyleColor(ImGuiCol_Text, color::yellow);
-            ImGui::Text("OK Connection!");
-            ImGui::PopStyleColor();
-        }
-
-        else if (dbm <= -85) {
-            ImGui::PushStyleColor(ImGuiCol_Text, color::red);
-            ImGui::Text("Bad Connection!");
-            ImGui::PopStyleColor();        
-        }
+        ImGui::SameLine();
+        ImGui::Text(" {%d}", dbm);
     }
 }
