@@ -306,12 +306,26 @@ namespace net {
     }
 
     namespace latency {
-        static uint64_t total_packets = 0;
-        static uint64_t total_time = 0;
+        static constexpr int history_length = 10;
+        static uint64_t latency_history[10] = { };
+
+        // Add a new measurement to the latency history
+        void add_entry(uint64_t ms) {
+            static int current_counter = 0;
+            if (current_counter > history_length)
+                current_counter = 0;
+
+            latency_history[current_counter] = ms;
+            current_counter++;
+        }
 
         int get_avg_input_latency() {
-            if (total_packets && total_time) {
-                return (total_time / total_packets);
+            uint64_t total_latency = 0;
+            for(int i = 0; i < history_length; ++i)
+                total_latency += latency_history[i];
+
+            if (total_latency) {
+                return (total_latency / history_length);
             } else {
                 return 0;
             }
@@ -391,8 +405,8 @@ namespace net {
 
                     case DataType::TimestampSync: {
                         // Roundtrip latency, half it to get the one way latency
-                        latency::total_time += (timer::now_ms() - packet_header->timestamp) / 2;
-                        latency::total_packets += 1;
+                        uint64_t one_way_latency = (timer::now_ms() - packet_header->timestamp) / 2;
+                        latency::add_entry(one_way_latency);
                         break;
                     }
                     
