@@ -7,7 +7,6 @@ bool suspect_tilt;
 const char* suspect_tilt_status;
             
 namespace accel_stability {
-    AccelerometerData accel_data = data_bridge::retreive::accelerometer_data();
 
     const char* stability_check() {
             static auto stability_check = timer::now();
@@ -29,7 +28,9 @@ namespace accel_stability {
 
             return suspect_tilt_status;
         }
+
     float return_axis_gforce(char axis) {
+        AccelerometerData accel_data = data_bridge::retreive::accelerometer_data();
 
         float x_gforce_rounded = roundf(accel_data.x_gforce * 100) / 100;
         float y_gforce_rounded = roundf(accel_data.y_gforce * 100) / 100;
@@ -47,7 +48,6 @@ namespace accel_stability {
             case 'z':
             return z_gforce_rounded;
             break;
-
         }
     
     return 0.0;        

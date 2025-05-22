@@ -10,7 +10,7 @@
 namespace net {
 
   struct Data {
-    uint32_t dbm;
+    int32_t dbm;
   };
 
   bool init(const char* ssid, const char* password, int listen_port);
