@@ -82,11 +82,11 @@ void loop() {
         }
     }
     
-    RUN_EVERY_X_MS(100, wifi_send) 
+    RUN_EVERY_X_MS(100, wifi_send)
         net::wifi::process_wifi_data();
     }
 
-    RUN_EVERY_X_MS(100, ultrasonic_send) 
+    RUN_EVERY_X_MS(100, ultrasonic_send)
         ultrasonic::send_distance();
     }
 
