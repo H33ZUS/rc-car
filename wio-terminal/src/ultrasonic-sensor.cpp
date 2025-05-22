@@ -1,3 +1,4 @@
+#include "Arduino.h"
 #include "Ultrasonic.h"
 #include "stdint.h"
 #include "ultrasonic-sensor.h"
@@ -43,6 +44,9 @@ namespace ultrasonic {
 
     void send_distance() {
         ultrasonic::Data data = get_data();
+        data.left = constrain(data.left, 0, 500);
+        data.right = constrain(data.right, 0, 500);
+        data.straight = constrain(data.straight, 0, 500);
         net::sensor::send_data(data);
     }
 }
