@@ -1,10 +1,13 @@
+#include "user-interface.h"
 #include "imgui.h"
 #include "input-handler.h"
+#include "network/custom-protocol.h"
 #include "window.h"
 #include "image-loader.h"
 #include "networking.h"
 #include "color.h"
 #include "data-bridge.h"
+#include "radar-logic.h"
 
 #include <print>
 #include <cmath>
@@ -189,5 +192,39 @@ namespace ui {
 
         ImGui::SameLine();
         ImGui::Text(" {%d}", dbm);
+    }
+
+    void draw_radar(UltrasonicSensorData sensor_data) {
+
+        ImVec2 position = ImGui::GetCursorScreenPos();
+        ImVec2 window_size = ImGui::GetWindowSize();
+        radar::set_values(sensor_data, position, window_size.y, window_size.x);
+
+        ImVec2 center = radar::center();
+
+        //draws background circle and inner dot
+        float radius = radar::radius();
+        ImGui::GetWindowDrawList()->AddCircleFilled(center, radius, color::IM::radar_green);
+        ImGui::GetWindowDrawList()->AddCircleFilled(center, 2, color::IM::radar_outline);
+
+        //draws rings
+        for (int i = 0; i < 6; i++) {
+            float inner_radius = radar::inner_radius(i);
+            ImGui::GetWindowDrawList()->AddCircle(center, inner_radius , color::IM::radar_outline,50,  3.0f);
+        }
+
+        // draw obstacle position
+        for (int i = 0; i < 3; i++ ) {
+            radar::ObstacleLine obstacle = radar::obstacle(i);
+            ImGui::GetWindowDrawList()->AddLine(obstacle.start, obstacle.end, color::IM::red, 5.0f);
+        } 
+    }
+
+    void draw_danger_notification() {
+        ImGui::OpenPopup("Object detected");
+        if (ImGui::BeginPopupModal("Object detected", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+            ImGui::Text("Danger, you are close to something!");
+            ImGui::EndPopup();
+        }
     }
 }
