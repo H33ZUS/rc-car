@@ -161,21 +161,21 @@ namespace ui {
         //dbm being less than 0 is a given if data is received. Otherwise, one can assume that it isn't being received.
         if (dbm < 0) {
 
-            if (dbm <= -20 && dbm > -70) {
+            if (dbm <= -20 && dbm > -55) {
                 ImGui::PushStyleColor(ImGuiCol_Text, color::green);
                 ImGui::SameLine();
                 ImGui::Text("Good Connection!");
                 ImGui::PopStyleColor();
             }
 
-            else if (dbm <= -70 && dbm > -85) {
+            else if (dbm <= -55 && dbm > -75) {
                 ImGui::PushStyleColor(ImGuiCol_Text, color::yellow);
                 ImGui::SameLine();
                 ImGui::Text("OK Connection!");
                 ImGui::PopStyleColor();
             }
 
-            else if (dbm <= -85) {
+            else if (dbm <= -75) {
                 ImGui::PushStyleColor(ImGuiCol_Text, color::red);
                 ImGui::SameLine();
                 ImGui::Text("Bad Connection!");

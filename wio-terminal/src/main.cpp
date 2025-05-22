@@ -99,12 +99,12 @@ void loop() {
     //and then adjusting the thresholds as desired.
     RUN_EVERY_X_MS(3000, wifi_check)
         int wifi_strength = WiFi.RSSI();
-        if (wifi_strength > -60 && connection != lcd::connection::good) {
+        if (wifi_strength > -55 && connection != lcd::connection::good) {
             connection = lcd::connection::good;
             lcd::wifi_strength_colour(connection);
         }
 
-        else if (wifi_strength <= -60 && wifi_strength > -75 && connection != lcd::connection::ok) {
+        else if (wifi_strength <= -55 && wifi_strength > -75 && connection != lcd::connection::ok) {
 	        connection = lcd::connection::ok;
             lcd::wifi_strength_colour(connection);
         }
