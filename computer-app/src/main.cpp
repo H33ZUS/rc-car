@@ -131,7 +131,9 @@ int main(int argc, char** argv) {
 
             ui::draw_radar(sensor_data);
 
-            accel_stability::stability_check();
+            ImGui::Text("X-gForce: %.2f g, Y-gForce: %.2f g, Z-gForce: %.2f g", accel_stability::return_axis_gforce('x'), accel_stability::return_axis_gforce('y'), accel_stability::return_axis_gforce('z'));
+
+            ImGui::Text("Stability status: %s", accel_stability::stability_check());
 
             ImGui::Text("Left: %d cm, Right: %d cm, Straight %d cm", sensor_data.left, sensor_data.right, sensor_data.straight);
             
