@@ -11,7 +11,8 @@ cache:
   paths:
     - .platformio/          
     - computer-app/build/   
-    - car-arduino/.pio/           
+    - car-arduino/.pio/  
+    - wio-terminal/.pio/         
 
 before_script:
   - pacman -Syu --noconfirm
@@ -41,6 +42,9 @@ build-job:
     - cmake --build build --parallel $(nproc)  # faster builds
     
     - cd ../car-arduino
+    - pio run
+
+    - cd ../wio-terminal
     - pio run
   artifacts:
     paths:
