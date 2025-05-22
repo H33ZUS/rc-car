@@ -48,10 +48,10 @@ namespace accel_stability {
             return z_gforce_rounded;
             break;
 
-        return 0.0;
-
         }
-        
+    
+    return 0.0;        
+    
     }
         
 }
