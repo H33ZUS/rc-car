@@ -15,6 +15,9 @@ One of the key benefits of the project is that it is
 fun to drive and play around with as well as experiment 
 with the car. 
 
+# Hardware and software architecture
+![architetcture](/git-resources/architetcture.jpg)
+
 
 # Build and installation guide
 The project is build with cmake and a c++23 compliant compiler, of your choice. \
