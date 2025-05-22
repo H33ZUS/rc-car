@@ -176,15 +176,15 @@ The following steps apply once your platform-specific setup (dependencies/prereq
 ##### Noah Halldorf:
 * Networking - Wifi connection data
 * Accelerometer
-*
-*
+* Car movement - Acceleration & Deceleration
+* Filming & editing demo video
 
 ##### Oliver Hesselgren:
 * Networking
 * IR-library
 * Car movement - Turning
 * UI - Base UI layer
-* Documentation - Costom network protocol, README, System architecture diagram
+* Documentation - Custom network protocol, README, System architecture diagram
 
 ##### Tobias Olloz:
 * Ultrasonic sensors
