@@ -11,12 +11,13 @@
 #include <cstdlib>
 #include <print>
 #include <cmath>
+#include <math.h>
 
 #include "heartbeat.h"
 
+bool suspect_tilt;
 
-
-
+const char* suspect_tilt_status;
 
 // Main code
 int main(int argc, char** argv) {
@@ -137,7 +138,30 @@ int main(int argc, char** argv) {
             ImGui::Separator();
 
             AccelerometerData accel_data = data_bridge::retreive::accelerometer_data();
-            ImGui::Text("X-gForce: %f g, Y-gForce: %f g, Z-gForce: %f g", accel_data.x_gforce, accel_data.y_gforce, accel_data.z_gforce);
+            float x_gforce_rounded = roundf(accel_data.x_gforce * 100) / 100;
+            float y_gforce_rounded = roundf(accel_data.y_gforce * 100) / 100;
+            float z_gforce_rounded = roundf(accel_data.z_gforce * 100) / 100;
+
+            ImGui::Text("X-gForce: %.2f g, Y-gForce: %.2f g, Z-gForce: %.2f g", x_gforce_rounded, y_gforce_rounded, z_gforce_rounded);
+        
+            static auto stability_check = timer::now();
+            if (y_gforce_rounded < -0.1 || y_gforce_rounded > 0.1) {
+                if (timer::duration_millis(stability_check, timer::now()) > 1000) {
+                    suspect_tilt = true;
+                }
+            }
+            else {
+                suspect_tilt = false;
+            }
+
+            if (suspect_tilt == true) {
+                suspect_tilt_status = "Bad Stability";
+            }
+            else {
+                suspect_tilt_status = "Ok Stability";
+            }
+
+            ImGui::Text("Stability status: %s", suspect_tilt_status);
             
             UltrasonicSensorData sensor_data = data_bridge::retreive::ultrasonic_data();
             
