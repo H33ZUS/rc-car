@@ -17,39 +17,50 @@ with the car.
 
 
 # Build and installation guide
-The project is build with cmake and a c++23 complient compiler, of your choice. \
+The project is build with cmake and a c++23 compliant compiler, of your choice. \
 [PlatformIO](https://platformio.org/) is used for compiling and uploading code for the wio terminal and the arduino.
 
-# Project Setup Guide
+# Project: Computer App
 
-This document provides instructions for setting up and building the `a-car/computer-app` project on different operating systems.
-
---- 
-
+---
 
 ## Platform-Specific Setup
 
-### 🐧 Ubuntu 22.04.2 LTS (X11)
+### 🪟 Windows
 
-These instructions outline the absolute minimal dependencies required for Ubuntu. If you encounter any issues, please ensure all necessary SDL dependencies are installed.
+ **Build tools**
 
-1.  **Install Dependencies**
-    Open your terminal and run the following command:
+The project has been successfully tested on Windows 10 22H2 with the following prerequisites:
+
+* **Visual Studio 2019 Build Tools**
+* **Windows SDK Version:** 10.0.26100.0 (Targeting 10.0.19045)
+* **MSVC:** 19.43.34810.0
+
+OR
+* **Clang:** 19.1.5
+
+### 🐧 Linux
+
+Tested toolchains:
+
+**Ubuntu 22.04.2 LTS:**
+* **GCC:** 14.2.1
+* **Clang:** 19.1.1
+
+**Archlinux**:
+* **GCC:** 15.1.1
+
+### Distribution specific setup
+
+### 🐧 Ubuntu 22.04.2 LTS (Wayland/X11)
+
+These instructions outline the absolute minimal dependencies required for Ubuntu. If you encounter any issues, please ensure all necessary [SDL](https://wiki.libsdl.org/SDL3/README-linux) dependencies are installed.
+
+1.  **Install Dependencies**  
 
     ```bash
     sudo apt install git cmake g++-14 pkgconf libglib-2.0-dev libx11-dev libxrandr-dev
     ```
-
-    **Note:** These instructions have been tested and are working with `clang 19.1.1` on Ubuntu 22.04.2 LTS.
-
-### 🪟 Windows 10 22H2
-
-The project has been successfully tested on Windows 10 with the following prerequisites:
-
-* **Visual Studio 2019 Build Tools**
-* **Windows SDK Version:** 10.0.26100.0 (Targeting 10.0.19045)
-
-**Note:** Both MSVC and Clang compilers have been tested and are working with this setup.
 
 ---
 
@@ -58,10 +69,9 @@ The project has been successfully tested on Windows 10 with the following prereq
 The following steps apply once your platform-specific setup (dependencies/prerequisites) is complete.
 
 1.  **Clone the Repository**
-    Replace `[url]` with your project's Git repository URL:
 
     ```bash
-    git clone [url]
+    git clone https://git.chalmers.se/courses/dit113/2025/group-7/a-car.git
     ```
 
 2.  **Navigate to the Project Directory**
@@ -89,7 +99,64 @@ The following steps apply once your platform-specific setup (dependencies/prereq
     ```bash
     ./build/bin/carui [wio ip] 11000
     ```
+
+# Project: Car Arduino
+
+---
+
+## **Dependencies**  
+
+* [PlatformIO](https://platformio.org/) 
+
+## 🛠️ Common Build & Run Steps
+1.  **Clone the Repository**
+
+    ```bash
+    git clone https://git.chalmers.se/courses/dit113/2025/group-7/a-car.git
+    ```
+
+2.  **Navigate to the Project Directory**
+
+    ```bash
+    cd a-car/car-arduino
+    ```
+
+3.  **Compile and upload the code to the car**
+
+    ```bash
+    pio run --target upload
+    ```
+
+# Project: Wio Terminal
+
+---
+
+##  **Dependencies**  
+
+* [PlatformIO](https://platformio.org/) 
+
+## 🛠️ Common Build & Run Steps
+1.  **Clone the Repository**
+
+    ```bash
+    git clone https://git.chalmers.se/courses/dit113/2025/group-7/a-car.git
+    ```
+
+2.  **Navigate to the Project Directory**
+
+    ```bash
+    cd a-car/wio-terminal
+    ```
+
+3.  **Compile and upload the code to the car**
+
+    ```bash
+    pio run --target upload
+    ```
+
 # Team contributions
+
+---
 
 ##### Elias Räisänen Lundqvist:
 * CI
