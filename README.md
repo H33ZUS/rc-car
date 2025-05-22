@@ -25,8 +25,7 @@ There are two steps to setting up the Wio.
 
 
 2. #### Setup Wifi SSID and password in wio-terminal/main.cpp.
-
-They can be found at the top of the main file.
+    They can be found at the top of the main file.
 ```cpp
 #define WIFI_SSID ""
 #define WIFI_PASSWORD ""
