@@ -1,27 +1,27 @@
 # a-car
 The technical purpose of the project is to create a 
-remote-controlled car, that can be controlled via a PC. 
-The controlling of the car will be trough a user interface, 
-where the cars speedmode will be displayed as well as a 
+remote-controlled car, that can be controlled via PC. 
+The controlling of the car will be through a user interface, 
+where the car's speedmode will be displayed as well as a 
 radar showing information about the distance to nearby 
-obstacles so the driver of the car can steer it by just 
+obstacles, so the driver of the car can steer it by just 
 looking at the UI. 
 
 The general purpose of the car is to create a toy for those 
 who find RC cars interesting as well as programming as 
 all of the program is open source.
 
-One of the key benefits of the project is that it is 
-fun to drive and play around with as well as experiment 
+One of the key benefits of the project is, that it is 
+fun to drive and play around with as well as experimenting 
 with the car. 
 
 # Hardware and software architecture
-![architetcture](/git-resources/architetcture.jpg)
+![architecture](/git-resources/architetcture.jpg)
 
 # Wio setup guide
 There are two steps to setting up the Wio. 
 1. #### Connect sensors to the Wio.
-   For the code to work the sensors need to be set up properly and connected to the right pins. A guide for this can be found [here](https://git.chalmers.se/courses/dit113/2025/group-7/a-car/-/wikis/System-Architecture/Wio-terminal-pins) 
+   For the code to work, the sensors need to be set up properly and connected to the right pins. A guide for this can be found [here](https://git.chalmers.se/courses/dit113/2025/group-7/a-car/-/wikis/System-Architecture/Wio-terminal-pins). 
 
 
 2. #### Setup Wifi SSID and password in wio-terminal/main.cpp.
@@ -33,12 +33,10 @@ There are two steps to setting up the Wio.
 
 
 # Build and installation guide
-The project is build with cmake and a c++23 compliant compiler, of your choice. \
+The project is built with cmake and a c++23 compliant compiler, of your choice. \
 [PlatformIO](https://platformio.org/) is used for compiling and uploading code for the wio terminal and the arduino.
 
 # Project: Computer App
-
----
 
 ## Platform-Specific Setup
 
@@ -118,8 +116,6 @@ The following steps apply once your platform-specific setup (dependencies/prereq
 
 # Project: Car Arduino
 
----
-
 ## **Dependencies**  
 
 * [PlatformIO](https://platformio.org/) 
@@ -145,8 +141,6 @@ The following steps apply once your platform-specific setup (dependencies/prereq
 
 # Project: Wio Terminal
 
----
-
 ##  **Dependencies**  
 
 * [PlatformIO](https://platformio.org/) 
@@ -171,8 +165,6 @@ The following steps apply once your platform-specific setup (dependencies/prereq
     ```
 
 # Team contributions
-
----
 
 ##### Elias Räisänen Lundqvist:
 * CI
@@ -216,5 +208,3 @@ improving the controls.
 
 # Wiki
 For insights in the development process please refer to the [wiki](https://git.chalmers.se/courses/dit113/2025/group-7/a-car/-/wikis/home).
-
-
