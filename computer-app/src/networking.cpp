@@ -296,6 +296,10 @@ namespace net {
 
     namespace heartbeat {
         void send_heartbeat() {
+            if (!internal::is_authenticated){
+                return;
+            }
+
             HeartbeatPacket packet = custom_prot::construct_heartbeat_packet();
             auto result = transport::send_data(internal::active_socket, (SOCKET_BUFFER*)(&packet), sizeof(packet));
 

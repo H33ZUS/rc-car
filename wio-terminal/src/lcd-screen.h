@@ -23,9 +23,9 @@ namespace lcd {
   void write_screen(const __FlashStringHelper* str, int x, int y);
 
   typedef enum connection {
-      good = 0,
-      ok = 1,
-      bad = 2,
+      good = 1,
+      ok = 2,
+      bad = 3,
   } connection;
 }
 

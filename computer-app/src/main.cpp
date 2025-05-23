@@ -61,27 +61,28 @@ int main(int argc, char** argv) {
         }
 
         // If we aren't authenticated, try re-sending the auth request
+        static auto last_auth_send= timer::now();
         if (!net::auth::is_authenticated()) {
-            static auto last_send = timer::now();
 
             // If the last auth send was longer than 1s ago, resend
-            if (timer::duration_millis(last_send, timer::now()) > 1000) {
+            if (timer::duration_millis(last_auth_send, timer::now()) > 1000) {
                 auto auth_ret = net::auth::send_auth();
                 if (!auth_ret)
                     std::println("Failed to send re-send auth request. Err {}", net::error::to_string(auth_ret.error()));
 
-                last_send = timer::now();
+                last_auth_send = timer::now();
             }
         }
 
         // send heartbeat
         static auto last_heartbeat_send = timer::now();
-        if (timer::duration_millis(last_heartbeat_send, timer::now()) > 300){
+        if (timer::duration_millis(last_heartbeat_send, timer::now()) > 100){
             last_heartbeat_send = timer::now();
             net::heartbeat::send_heartbeat();
         }
         
-        if (!heartbeat_header::is_connection_alive()) {
+        if (!heartbeat_header::is_connection_alive() && // Check the timer so that we don't instantly unauth
+            timer::duration_millis(last_auth_send, timer::now()) > 2000) {
             net::auth::set_unauthenticated();
         }
 
